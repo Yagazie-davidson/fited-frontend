@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# fited-web
 
-## Getting Started
+Next.js (App Router) frontend for the Digital Wardrobe (fited).
 
-First, run the development server:
+## Local development
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.local.example .env.local   # points API_URL at fited-api
+npm install
+npm run dev                        # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Requires `fited-api` running locally (see its README) — the landing page
+calls `/api/healthz`, which `next.config.ts` rewrites to `fited-api`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `npm run dev` / `npm run build` — **must** use webpack (`--webpack` flag,
+  already wired into these scripts), not Turbopack. `@serwist/next` (PWA
+  service worker) only has a webpack build integration as of Next 16;
+  Turbopack support is experimental upstream. See HANDOFF.md.
+- `npm run typecheck` — checks the app (`tsconfig.json`) and the service
+  worker (`tsconfig.worker.json`) separately, since `app/sw.ts` needs the
+  `webworker` lib, which conflicts with the app's `dom` lib.
+- `npm run lint`
 
-## Learn More
+## Status: M0 (foundation)
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Landing page shows live API status only. No auth, no wardrobe UI yet — see
+`docs/ENGINEERING_SPEC.md` (in the sibling `fited` docs folder) for the
+milestone plan. Do not add M1+ features here until M0 is reviewed and
+accepted.

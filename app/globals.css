@@ -1,26 +1,77 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+  Design tokens — engineering spec §7.2.
+  Tailwind v4's default spacing scale (0.25rem base) already produces the
+  spec's 4/8/12/16/24/32/48/64/96 scale via p-1/p-2/p-3/p-4/p-6/p-8/p-12/p-16/p-24,
+  so no custom spacing tokens are needed.
+*/
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root {
+  --surface: #fdfcfa;
+  --surface-elevated: #ffffff;
+  --text-primary: #171512;
+  --text-secondary: #6b6560;
+  --accent: #b5622f;
+  --danger: #c23b3b;
+  --border-hairline: #e8e4de;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --surface: #131211;
+    --surface-elevated: #1c1a18;
+    --text-primary: #f2efe9;
+    --text-secondary: #a39b92;
+    --accent: #d98452;
+    --danger: #e0645f;
+    --border-hairline: #302c28;
   }
 }
 
+@theme inline {
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-border-hairline: var(--border-hairline);
+
+  /* Type scale: 34/28/22/17/15/13, tracking -0.02em headings / 0 body / +0.01em captions */
+  --text-display: 2.125rem;
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.02em;
+
+  --text-h1: 1.75rem;
+  --text-h1--line-height: 1.1;
+  --text-h1--letter-spacing: -0.02em;
+
+  --text-h2: 1.375rem;
+  --text-h2--line-height: 1.2;
+  --text-h2--letter-spacing: -0.02em;
+
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.5;
+  --text-body--letter-spacing: 0em;
+
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.5;
+  --text-small--letter-spacing: 0em;
+
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.4;
+  --text-caption--letter-spacing: 0.01em;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
 }
