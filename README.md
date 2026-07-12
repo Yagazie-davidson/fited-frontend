@@ -23,10 +23,14 @@ calls `/api/healthz`, which `next.config.ts` rewrites to `fited-api`.
   worker (`tsconfig.worker.json`) separately, since `app/sw.ts` needs the
   `webworker` lib, which conflicts with the app's `dom` lib.
 - `npm run lint`
+- `npm test` — Vitest (unit tests in `lib/`, component tests via
+  `@testing-library/react` next to each client component). No Playwright/E2E
+  yet — see `docs/ENGINEERING_SPEC.md`'s M1 task-11 implementation note.
 
-## Status: M0 (foundation)
+## Status: M1 in progress (auth UI)
 
-Landing page shows live API status only. No auth, no wardrobe UI yet — see
-`docs/ENGINEERING_SPEC.md` (in the sibling `fited` docs folder) for the
-milestone plan. Do not add M1+ features here until M0 is reviewed and
-accepted.
+`/signin` (magic link + Google), `/auth/verify` (magic-link landing),
+`/account` (signed-in shell: sign out, sign out everywhere, delete account),
+and `proxy.ts` (route guard for `/account`) are built against `fited-api`'s
+M1 endpoints. No wardrobe UI yet — see `docs/ENGINEERING_SPEC.md` (in the
+sibling `fited` docs folder) for the milestone plan.
