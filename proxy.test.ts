@@ -31,7 +31,44 @@ describe("proxy", () => {
     expect(res?.headers.get("location")).toBeNull();
   });
 
-  test("matcher only covers /account and its subpaths", () => {
-    expect(config.matcher).toEqual(["/account", "/account/:path*"]);
+  test("redirects to /signin when /wardrobe is visited with no session cookie", () => {
+    const res = proxy(requestFor("/wardrobe"));
+
+    const location = new URL(res!.headers.get("location")!);
+    expect(location.pathname).toBe("/signin");
+    expect(location.searchParams.get("redirect")).toBe("/wardrobe");
+  });
+
+  test("redirects to /signin when /outfits is visited with no session cookie", () => {
+    const res = proxy(requestFor("/outfits"));
+
+    const location = new URL(res!.headers.get("location")!);
+    expect(location.pathname).toBe("/signin");
+    expect(location.searchParams.get("redirect")).toBe("/outfits");
+  });
+
+  test("redirects to /signin when /outfits/builder is visited with no session cookie", () => {
+    const res = proxy(requestFor("/outfits/builder"));
+
+    const location = new URL(res!.headers.get("location")!);
+    expect(location.pathname).toBe("/signin");
+    expect(location.searchParams.get("redirect")).toBe("/outfits/builder");
+  });
+
+  test("does not redirect when /outfits is visited with the dw_session cookie present", () => {
+    const res = proxy(requestFor("/outfits", "dw_session=some-raw-token"));
+
+    expect(res?.headers.get("location")).toBeNull();
+  });
+
+  test("matcher covers /account, /wardrobe, and /outfits with their subpaths", () => {
+    expect(config.matcher).toEqual([
+      "/account",
+      "/account/:path*",
+      "/wardrobe",
+      "/wardrobe/:path*",
+      "/outfits",
+      "/outfits/:path*",
+    ]);
   });
 });
