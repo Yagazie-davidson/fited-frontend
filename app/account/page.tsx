@@ -24,19 +24,24 @@ export default async function AccountPage() {
   return (
     <main className="flex min-h-full flex-1 flex-col items-center justify-center gap-16 px-6 py-24 md:px-12">
       <div className="flex max-w-md flex-col items-center gap-4 text-center">
-        <h1 className="text-display font-semibold text-text-primary">Your account</h1>
-        <Link
-          href="/wardrobe"
-          className="rounded-full bg-accent px-6 py-3 text-body font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-        >
-          Go to your wardrobe
-        </Link>
-        <Link
-          href="/outfits"
-          className="rounded-full bg-accent px-6 py-3 text-body font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-        >
-          Your outfits
-        </Link>
+        <p className="font-mono text-caption uppercase tracking-[0.2em] text-text-secondary">
+          The back office
+        </p>
+        <h1 className="font-display text-display italic text-text-primary">Your account</h1>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/wardrobe"
+            className="dw-sticker dw-focus rounded-full px-6 py-3 font-mono text-small font-bold uppercase tracking-wider text-text-primary"
+          >
+            Wardrobe
+          </Link>
+          <Link
+            href="/outfits"
+            className="dw-sticker dw-focus rounded-full px-6 py-3 font-mono text-small font-bold uppercase tracking-wider text-text-primary"
+          >
+            Outfits
+          </Link>
+        </div>
       </div>
       <AccountShell user={user} />
     </main>

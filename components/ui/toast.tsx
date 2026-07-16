@@ -25,7 +25,7 @@ export function Toast({ message, actionLabel, onAction, onDismiss, durationMs = 
       <div
         role="status"
         aria-live="polite"
-        className="dw-fade-in pointer-events-auto flex items-center gap-4 rounded-lg border border-border-hairline bg-surface-elevated/90 px-4 py-3 shadow-lg backdrop-blur-md"
+        className="dw-sticker dw-fade-in pointer-events-auto flex items-center gap-4 rounded-md px-4 py-3"
       >
         <span className="text-small text-text-primary">{message}</span>
         {actionLabel && (
@@ -35,7 +35,7 @@ export function Toast({ message, actionLabel, onAction, onDismiss, durationMs = 
               onAction?.();
               onDismiss();
             }}
-            className="text-small font-semibold text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="dw-focus font-mono text-caption font-bold uppercase tracking-wide text-accent"
           >
             {actionLabel}
           </button>

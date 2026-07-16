@@ -13,7 +13,7 @@ export interface OutfitCardProps {
 export function OutfitCard({ outfit, onOpen, onToggleFavorite }: OutfitCardProps) {
   return (
     <div
-      className="dw-fade-in dw-tape relative rounded-md bg-surface-elevated p-2 pt-4 shadow-ambient"
+      className="dw-fade-in dw-tape relative rounded-lg bg-surface-elevated p-2 pt-4 shadow-ambient"
       style={{ rotate: `${tiltDegrees(outfit.id)}deg` }}
     >
       <button

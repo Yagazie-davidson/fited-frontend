@@ -96,7 +96,7 @@ export function BackfillBanner({ items }: BackfillBannerProps) {
       {visible && (
         <div
           role="status"
-          className="mb-4 flex items-center gap-3 rounded-md border border-border-hairline bg-surface-elevated px-4 py-2.5"
+          className="dw-tape mb-4 mt-3 flex items-center gap-3 rounded-md bg-surface-elevated px-4 py-2.5 shadow-ambient"
         >
           <p className="min-w-0 flex-1 truncate text-small text-text-secondary">
             {missing.length === 1
@@ -107,7 +107,7 @@ export function BackfillBanner({ items }: BackfillBannerProps) {
             type="button"
             onClick={() => void handleBackfill()}
             disabled={running}
-            className="rounded-full bg-accent px-4 py-1.5 text-caption font-medium text-white disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="dw-sticker dw-focus rounded-full bg-accent px-4 py-1.5 font-mono text-caption font-bold uppercase tracking-wide text-white disabled:opacity-50"
           >
             {running ? "Adding…" : "Add cutouts"}
           </button>
@@ -117,7 +117,7 @@ export function BackfillBanner({ items }: BackfillBannerProps) {
               writeDismissed();
               setDismissed(true);
             }}
-            className="rounded-full px-3 py-1.5 text-caption text-text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="dw-focus rounded-full px-3 py-1.5 font-mono text-caption uppercase tracking-wide text-text-secondary"
           >
             Not now
           </button>

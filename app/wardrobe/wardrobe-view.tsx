@@ -207,7 +207,12 @@ export function WardrobeView() {
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10 md:px-8">
       <div className="mb-6 flex items-center justify-between gap-4">
-        <h1 className="text-display font-semibold text-text-primary">Wardrobe</h1>
+        <div className="flex flex-col gap-1">
+          <p className="font-mono text-caption uppercase tracking-[0.2em] text-text-secondary">
+            The archive
+          </p>
+          <h1 className="font-display text-h1 italic text-text-primary">Wardrobe</h1>
+        </div>
         {!wardrobeEmpty && addControl}
       </div>
 
@@ -227,7 +232,7 @@ export function WardrobeView() {
           <button
             type="button"
             onClick={() => void refetch()}
-            className="rounded-full border border-border-hairline px-5 py-2.5 text-small font-medium text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="dw-sticker dw-focus rounded-full px-5 py-2.5 font-mono text-caption font-bold uppercase tracking-wide text-text-primary"
           >
             Try again
           </button>
@@ -247,7 +252,7 @@ export function WardrobeView() {
             </svg>
           }
           title="Your wardrobe is empty"
-          description="Add your first piece — snap a photo and we'll cut it out for you."
+          description="nothing here yet — snap a photo and we'll cut it out for you"
           action={addControl}
         />
       )}
@@ -255,12 +260,12 @@ export function WardrobeView() {
       {noMatches && !isError && (
         <EmptyState
           title="No matches"
-          description="Nothing in your wardrobe fits these filters."
+          description="nothing in your wardrobe fits these filters"
           action={
             <button
               type="button"
               onClick={() => setFilters({})}
-              className="rounded-full border border-border-hairline px-5 py-2.5 text-small font-medium text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="dw-sticker dw-focus rounded-full px-5 py-2.5 font-mono text-caption font-bold uppercase tracking-wide text-text-primary"
             >
               Clear filters
             </button>
@@ -293,7 +298,7 @@ export function WardrobeView() {
                 type="button"
                 onClick={() => void fetchNextPage()}
                 disabled={isFetchingNextPage}
-                className="rounded-full border border-border-hairline px-5 py-2.5 text-small font-medium text-text-primary disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="dw-sticker dw-focus rounded-full px-5 py-2.5 font-mono text-caption font-bold uppercase tracking-wide text-text-primary disabled:opacity-50"
               >
                 {isFetchingNextPage ? "Loading…" : "Load more"}
               </button>

@@ -61,7 +61,7 @@ export function OutfitsView() {
       {empty && (
         <EmptyState
           title="No outfits yet"
-          description="Build your first look on the canvas — drag pieces together and save it."
+          description="drag pieces together on the canvas and keep what works"
           action={buildCta}
         />
       )}

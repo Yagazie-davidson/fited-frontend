@@ -73,7 +73,7 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
             aria-modal="true"
             aria-labelledby={titleId}
             tabIndex={-1}
-            className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-2xl bg-surface-elevated shadow-2xl focus:outline-none"
+            className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-lg border-t border-border-ink bg-surface-elevated shadow-2xl focus:outline-none"
             initial={shouldReduceMotion ? { opacity: 0 } : { y: "100%" }}
             animate={shouldReduceMotion ? { opacity: 1 } : { y: 0 }}
             exit={shouldReduceMotion ? { opacity: 0 } : { y: "100%" }}
@@ -87,16 +87,16 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
               {/* Grab handle — visual affordance that the sheet is draggable. */}
               <span
                 aria-hidden="true"
-                className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-border-hairline"
+                className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-border-ink"
               />
-              <h2 id={titleId} className="mt-3 text-h2 font-semibold text-text-primary">
+              <h2 id={titleId} className="mt-3 font-display text-h2 italic text-text-primary">
                 {title}
               </h2>
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close"
-                className="mt-3 rounded-full p-1 text-text-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="dw-focus mt-3 rounded-full p-1 text-text-secondary"
               >
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
                   <path
