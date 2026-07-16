@@ -40,14 +40,27 @@ export function HomeContent() {
 
   return (
     <main className="flex min-h-full flex-1 flex-col items-center justify-center gap-16 px-6 py-24 md:px-12">
-      <div className="flex max-w-md flex-col items-center gap-4 text-center">
-        <h1 className="text-display font-semibold text-text-primary">
+      <div className="flex max-w-md flex-col items-center gap-5 text-center">
+        <p
+          className="dw-fade-in font-mono text-caption uppercase tracking-[0.2em] text-text-secondary"
+          style={{ animationDelay: "0ms" }}
+        >
+          Your closet, digitized
+        </p>
+        <h1
+          className="dw-fade-in font-display text-[clamp(2.5rem,8vw,3.5rem)] italic leading-[1.05] text-text-primary"
+          style={{ animationDelay: "100ms" }}
+        >
           Digital Wardrobe
         </h1>
-        <p className="text-body text-text-secondary">
-          Your wardrobe, in your pocket.
+        <p className="dw-fade-in text-body text-text-secondary" style={{ animationDelay: "200ms" }}>
+          Every piece you own. Every fit you love.
         </p>
-        <a href="/signin" className="text-small font-medium text-accent">
+        <a
+          href="/signin"
+          className="dw-sticker dw-focus dw-fade-in rounded-full px-6 py-3 font-mono text-small font-bold uppercase tracking-wider text-text-primary"
+          style={{ animationDelay: "300ms" }}
+        >
           Sign in
         </a>
       </div>
@@ -59,9 +72,9 @@ export function HomeContent() {
 
 function StatusCard({ state }: { state: FetchState }) {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-3 rounded-lg border border-border-hairline bg-surface-elevated p-6">
+    <div className="flex w-full max-w-sm flex-col gap-3 rounded-md border border-border-hairline bg-surface-elevated p-6">
       <div className="flex items-center justify-between">
-        <span className="text-small font-medium text-text-secondary">
+        <span className="font-mono text-caption uppercase tracking-wider text-text-secondary">
           API status
         </span>
         <StatusPill state={state} />

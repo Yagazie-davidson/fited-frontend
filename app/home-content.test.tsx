@@ -12,4 +12,14 @@ describe("HomeContent", () => {
 
     vi.unstubAllGlobals();
   });
+
+  test("shows the editorial kicker line", () => {
+    vi.stubGlobal("fetch", vi.fn().mockReturnValue(new Promise(() => {})));
+
+    render(<HomeContent />);
+
+    expect(screen.getByText("Your closet, digitized")).toBeInTheDocument();
+
+    vi.unstubAllGlobals();
+  });
 });

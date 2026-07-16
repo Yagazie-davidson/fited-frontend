@@ -24,7 +24,10 @@ export default async function SignInPage({
   return (
     <main className="flex min-h-full flex-1 flex-col items-center justify-center gap-16 px-6 py-24 md:px-12">
       <div className="flex max-w-md flex-col items-center gap-4 text-center">
-        <h1 className="text-display font-semibold text-text-primary">Sign in</h1>
+        <p className="font-mono text-caption uppercase tracking-[0.2em] text-text-secondary">
+          Welcome back
+        </p>
+        <h1 className="font-display text-display italic text-text-primary">Sign in</h1>
         <p className="text-body text-text-secondary">Your wardrobe, wherever you are.</p>
       </div>
       {/* The /api/* rewrite, not the absolute API origin (M1 task 12 fix) —
@@ -32,12 +35,14 @@ export default async function SignInPage({
           domain (proxied to the API via the rewrite), so the OAuth
           state/PKCE and session cookies both land here rather than on the
           API's origin. See docs/ENGINEERING_SPEC.md's M1 task-12 note. */}
-      <SignInForm
-        googleHref="/api/v1/auth/google"
-        initialErrorMessage={googleCallbackErrorMessage(
-          Array.isArray(params.error) ? (params.error[0] ?? null) : (params.error ?? null),
-        )}
-      />
+      <div className="dw-tape flex w-full max-w-sm justify-center rounded-lg bg-surface-elevated p-6 shadow-ambient">
+        <SignInForm
+          googleHref="/api/v1/auth/google"
+          initialErrorMessage={googleCallbackErrorMessage(
+            Array.isArray(params.error) ? (params.error[0] ?? null) : (params.error ?? null),
+          )}
+        />
+      </div>
     </main>
   );
 }
