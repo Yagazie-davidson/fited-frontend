@@ -12,6 +12,13 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  images: {
+    // Wardrobe images are delivered straight from Cloudinary via a custom
+    // loader (lib/cloudinary-loader.ts) that builds f_auto,q_auto,w_<width>
+    // URLs, so we bypass Next's built-in Image Optimization API entirely.
+    loader: "custom",
+    loaderFile: "./lib/cloudinary-loader.ts",
+  },
 };
 
 const withSerwist = withSerwistInit({

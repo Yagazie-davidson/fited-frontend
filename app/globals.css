@@ -40,6 +40,24 @@
   --color-danger: var(--danger);
   --color-border-hairline: var(--border-hairline);
 
+  /*
+    Outfit canvas ground — deliberately theme-invariant (no dark override):
+    cutout photography reads as content, like a photo, and cutout edges assume
+    a light ground. Anything drawn ON this surface must use fixed values too
+    (fixed neutral grays for hints/placeholders; accent-on-canvas below), not
+    theme tokens, since the surface no longer follows the theme.
+  */
+  --color-surface-canvas: #ffffff;
+  /* Light-theme accent pinned for on-canvas chrome: the dark-theme accent
+     (#d98452) drops below 3:1 against the always-white canvas. */
+  --color-accent-on-canvas: #b5622f;
+
+  /* The canvas floats on ambient shadow instead of sitting in a hairline box;
+     cutouts get a faint contour-following depth shadow (never the opaque
+     original-photo fallback, where a rectangle shadow reads wrong). */
+  --shadow-ambient: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.08);
+  --drop-shadow-cutout: 0 6px 12px rgb(0 0 0 / 0.12);
+
   /* Type scale: 34/28/22/17/15/13, tracking -0.02em headings / 0 body / +0.01em captions */
   --text-display: 2.125rem;
   --text-display--line-height: 1.1;
@@ -74,4 +92,54 @@ body {
   background: var(--color-surface);
   color: var(--color-text-primary);
   font-family: var(--font-sans);
+}
+
+/*
+  Shimmer for PROCESSING items and skeletons — a slow, low-contrast sweep, not
+  a spinner (spec §7: "purposeful, restrained animation"). Honors reduced-motion
+  by holding a static tint instead of animating a full-viewport-adjacent sweep.
+*/
+@keyframes dw-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.dw-shimmer {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-surface-elevated) 30%,
+    var(--color-border-hairline) 50%,
+    var(--color-surface-elevated) 70%
+  );
+  background-size: 200% 100%;
+  animation: dw-shimmer 1.6s ease-in-out infinite;
+}
+
+.dw-fade-in {
+  animation: dw-fade-in 320ms ease-out both;
+}
+
+@keyframes dw-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dw-shimmer {
+    animation: none;
+    background: var(--color-surface-elevated);
+  }
+  .dw-fade-in {
+    animation: none;
+  }
 }

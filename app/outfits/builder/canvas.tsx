@@ -49,11 +49,12 @@ export function Canvas({ facts }: CanvasProps) {
         // A click on the bare canvas (not an item) clears the selection.
         if (e.target === e.currentTarget) select(null);
       }}
-      className="relative mx-auto w-full max-w-sm overflow-hidden rounded-lg border border-border-hairline bg-surface-elevated"
+      className="relative mx-auto w-full max-w-sm overflow-hidden rounded-lg bg-surface-canvas shadow-ambient"
       style={{ aspectRatio: `${CANVAS_ASPECT.width} / ${CANVAS_ASPECT.height}` }}
     >
       {placements.length === 0 && (
-        <p className="pointer-events-none absolute inset-0 flex items-center justify-center px-8 text-center text-small text-text-secondary">
+        // Fixed neutral, not a theme token — the canvas is white in both themes.
+        <p className="pointer-events-none absolute inset-0 flex items-center justify-center px-8 text-center text-small text-neutral-500">
           Drag items from your wardrobe to start building an outfit.
         </p>
       )}

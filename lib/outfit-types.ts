@@ -12,6 +12,7 @@ export interface OutfitItemFacts {
   id: string;
   name: string | null;
   categoryId: string;
+  originalPublicId: string;
   cutoutPublicId: string | null;
   dominantHex: string | null;
   status: ItemStatus;

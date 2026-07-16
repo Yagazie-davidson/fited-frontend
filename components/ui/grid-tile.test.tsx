@@ -1,0 +1,90 @@
+import { describe, expect, test, vi } from "vitest";
+import { render } from "@testing-library/react";
+import { GridTile } from "./grid-tile";
+import type { ClothingItem } from "@/lib/wardrobe-types";
+
+// next/image needs the browser Image Optimization runtime; render a plain img
+// (className forwarded — the cutout fit/shadow rules are asserted on it).
+vi.mock("next/image", () => ({
+  default: ({ alt, className }: { alt: string; className?: string }) => (
+    // eslint-disable-next-line @next/next/no-img-element -- test stub for next/image
+    <img alt={alt} className={className} />
+  ),
+}));
+
+function item(overrides: Partial<ClothingItem> = {}): ClothingItem {
+  return {
+    id: "i1",
+    userId: "u",
+    categoryId: "c",
+    name: "White shirt",
+    brand: null,
+    notes: null,
+    seasons: [],
+    occasions: [],
+    formality: 3,
+    pattern: "SOLID",
+    isFavorite: false,
+    wearCount: 0,
+    lastWornAt: null,
+    status: "READY",
+    processingError: null,
+    originalPublicId: "w/u/orig/i1",
+    cutoutPublicId: "w/u/cut/i1",
+    dominantHex: "#334455",
+    deletedAt: null,
+    createdAt: "",
+    updatedAt: "",
+    ...overrides,
+  };
+}
+
+function tileButton(container: HTMLElement): HTMLElement {
+  return container.querySelector("button[aria-label]") as HTMLElement;
+}
+
+describe("GridTile", () => {
+  // A cutout is a transparent PNG of just the garment; the tile must not paint
+  // the detected dominant colour behind it — the item sits directly on the
+  // app's own surface ("clear background").
+  test("a cutout renders on a clear tile, contained, with the depth shadow", () => {
+    const { container } = render(
+      <GridTile item={item()} label="White shirt" onOpen={vi.fn()} />,
+    );
+
+    expect(tileButton(container).style.backgroundColor).toBe("");
+    const img = container.querySelector("img")!;
+    expect(img.className).toContain("object-contain");
+    expect(img.className).toContain("drop-shadow-cutout");
+    expect(img.className).not.toContain("object-cover");
+  });
+
+  // Original-photo fallback (READY, no cutout — flag-off/backfill-pending
+  // items): the opaque photo fills the tile as before; no cutout shadow, and
+  // the dominant colour stays as the streaming placeholder underneath.
+  test("the original-photo fallback keeps full-bleed cover and the colour placeholder", () => {
+    const { container } = render(
+      <GridTile item={item({ cutoutPublicId: null })} label="White shirt" onOpen={vi.fn()} />,
+    );
+
+    expect(tileButton(container).style.backgroundColor).not.toBe("");
+    const img = container.querySelector("img")!;
+    expect(img.className).toContain("object-cover");
+    expect(img.className).not.toContain("drop-shadow-cutout");
+  });
+
+  // Still-processing items have no image at all; the dominant colour block is
+  // the placeholder (spec §7) and must survive.
+  test("a processing item keeps its dominant-colour placeholder", () => {
+    const { container } = render(
+      <GridTile
+        item={item({ status: "PROCESSING", cutoutPublicId: null })}
+        label="White shirt"
+        onOpen={vi.fn()}
+      />,
+    );
+
+    expect(container.querySelector("img")).toBeNull();
+    expect(tileButton(container).style.backgroundColor).not.toBe("");
+  });
+});

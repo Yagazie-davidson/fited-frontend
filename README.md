@@ -27,10 +27,27 @@ calls `/api/healthz`, which `next.config.ts` rewrites to `fited-api`.
   `@testing-library/react` next to each client component). No Playwright/E2E
   yet — see `docs/ENGINEERING_SPEC.md`'s M1 task-11 implementation note.
 
-## Status: M1 in progress (auth UI)
+## Status: M2 Phase 2 complete (wardrobe UI)
 
-`/signin` (magic link + Google), `/auth/verify` (magic-link landing),
-`/account` (signed-in shell: sign out, sign out everywhere, delete account),
-and `proxy.ts` (route guard for `/account`) are built against `fited-api`'s
-M1 endpoints. No wardrobe UI yet — see `docs/ENGINEERING_SPEC.md` (in the
-sibling `fited` docs folder) for the milestone plan.
+**M1 (auth):** `/signin` (magic link + Google), `/auth/verify` (magic-link
+landing), `/account` (signed-in shell), `proxy.ts` (route guard).
+
+**M2 Phase 2 (wardrobe):** `/wardrobe` — responsive grid grouped by category,
+add-item flow (camera/picker → local preview → optimistic card → cutout swaps
+in via 2s polling), draggable item-detail sheet (Framer Motion) with edit /
+soft-delete-with-undo / reprocess. Built on TanStack Query (`app/providers.tsx`)
+and a typed client (`lib/wardrobe-api.ts`) against `fited-api`'s M2 endpoints.
+Wardrobe images are delivered straight from Cloudinary via a custom
+`next/image` loader — set `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` (see
+`.env.local.example`).
+
+**`NEXT_PUBLIC_CUTOUTS_ENABLED`** mirrors `fited-api`'s `BG_REMOVAL_ENABLED`
+(the web cannot read API env — the two must be flipped together at deploy
+time). When `"true"`, the wardrobe shows a dismissible banner offering to
+reprocess `READY` items that have no cutout (uploaded while the API flag was
+off). It's inlined at build time, so changing it requires a rebuild. Posture:
+`true` in dev and prod since the API's Cloudinary entitlement smoke test
+passed on 2026-07-16 (see `fited-api/README.md`).
+
+See `docs/M2_PLAN.md` §5 (in the sibling `fited` docs folder) and `HANDOFF.md`
+for the full plan and deviations.

@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, test } from "vitest";
+import { FLAT_LAY_ZONES } from "@/lib/outfit-layout";
+import type { LayerSlot } from "@/lib/wardrobe-types";
 import {
   MAX_HISTORY,
   nextZIndex,
@@ -111,6 +113,55 @@ describe("useBuilderStore", () => {
     expect(useBuilderStore.getState().selectedItemId).toBeNull();
   });
 
+  test("addItem accepts optional scale/rotation, clamped and wrapped", () => {
+    const s = useBuilderStore.getState();
+    s.addItem("a", 0.3, 0.4, { scale: 1.4, rotation: -6 });
+    s.addItem("b", 0.5, 0.5, { scale: 99, rotation: 370 });
+    const [a, b] = useBuilderStore.getState().placements;
+    expect(a).toMatchObject({ x: 0.3, y: 0.4, scale: 1.4, rotation: -6 });
+    expect(b).toMatchObject({ scale: 5, rotation: 10 });
+  });
+
+  test("addItem without opts keeps today's defaults (scale 1, rotation 0)", () => {
+    const s = useBuilderStore.getState();
+    s.addItem("a", 0.2, 0.2);
+    expect(useBuilderStore.getState().placements[0]).toMatchObject({ scale: 1, rotation: 0 });
+  });
+
+  test("arrange recomposes the canvas as a single undoable history entry", () => {
+    const slots = new Map<string, LayerSlot>([
+      ["jeans", "BOTTOM"],
+      ["shirt", "TOP"],
+    ]);
+    const s = useBuilderStore.getState();
+    s.addItem("jeans");
+    s.addItem("shirt");
+    const before = useBuilderStore.getState().placements;
+    const pastLen = useBuilderStore.getState().past.length;
+
+    useBuilderStore.getState().arrange(slots);
+    const arranged = useBuilderStore.getState().placements;
+    expect(arranged.find((p) => p.itemId === "jeans")).toMatchObject({
+      x: FLAT_LAY_ZONES.BOTTOM.anchors[0]!.x,
+      y: FLAT_LAY_ZONES.BOTTOM.anchors[0]!.y,
+      scale: FLAT_LAY_ZONES.BOTTOM.scale,
+    });
+    expect(useBuilderStore.getState().past.length).toBe(pastLen + 1);
+
+    useBuilderStore.getState().undo(); // one undo restores the whole prior layout
+    expect(useBuilderStore.getState().placements).toEqual(before);
+  });
+
+  test("arrange is a no-op when the canvas is already arranged", () => {
+    const slots = new Map<string, LayerSlot>([["jeans", "BOTTOM"]]);
+    const s = useBuilderStore.getState();
+    s.addItem("jeans");
+    useBuilderStore.getState().arrange(slots);
+    const pastLen = useBuilderStore.getState().past.length;
+    useBuilderStore.getState().arrange(slots);
+    expect(useBuilderStore.getState().past.length).toBe(pastLen); // no new history entry
+  });
+
   test("loadOutfit hydrates id/name/placements and clears history", () => {
     const s = useBuilderStore.getState();
     s.addItem("a");
@@ -135,7 +186,7 @@ describe("useBuilderStore", () => {
           rotation: 0,
           zIndex: 0,
           createdAt: "",
-          item: { id: "x", name: null, categoryId: "c", cutoutPublicId: null, dominantHex: null, status: "READY", deletedAt: null },
+          item: { id: "x", name: null, categoryId: "c", originalPublicId: "w/u/orig/x", cutoutPublicId: null, dominantHex: null, status: "READY", deletedAt: null },
         },
       ],
     });

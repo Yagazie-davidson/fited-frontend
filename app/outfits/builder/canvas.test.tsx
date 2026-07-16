@@ -12,7 +12,16 @@ vi.mock("next/image", () => ({
 }));
 
 function facts(id: string): OutfitItemFacts {
-  return { id, name: id, categoryId: "c", cutoutPublicId: `w/u/cut/${id}`, dominantHex: "#333", status: "READY", deletedAt: null };
+  return {
+    id,
+    name: id,
+    categoryId: "c",
+    originalPublicId: `w/u/orig/${id}`,
+    cutoutPublicId: `w/u/cut/${id}`,
+    dominantHex: "#333",
+    status: "READY",
+    deletedAt: null,
+  };
 }
 
 afterEach(() => useBuilderStore.getState().reset());
@@ -25,6 +34,21 @@ describe("Canvas", () => {
       </DndContext>,
     );
     expect(screen.getByText(/drag items|add pieces|start/i)).toBeTruthy();
+  });
+
+  // §6: cutout photography reads as content on a light ground — the canvas is
+  // paper-white in both themes (theme-invariant token) and floats on an
+  // ambient shadow instead of sitting in a hairline box.
+  test("the canvas surface is paper-white with an ambient shadow, not a bordered panel", () => {
+    const { container } = render(
+      <DndContext>
+        <Canvas facts={new Map()} />
+      </DndContext>,
+    );
+    const box = container.querySelector("[data-canvas-box]") as HTMLElement;
+    expect(box.className).toContain("bg-surface-canvas");
+    expect(box.className).toContain("shadow-ambient");
+    expect(box.className).not.toContain("border-border-hairline");
   });
 
   test("renders one CanvasItem per placement", () => {

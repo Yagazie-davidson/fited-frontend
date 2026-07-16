@@ -13,7 +13,10 @@ interface ErrorEnvelope {
   error: { code: string; message: string };
 }
 
-async function apiRequest<T>(
+// Exported so lib/wardrobe-api.ts reuses this exact fetch wrapper (relative
+// `/api/*` path, error-envelope unwrapping, network-error result) rather than
+// inventing a second, subtly-different one.
+export async function apiRequest<T>(
   path: string,
   init?: { method?: string; body?: unknown },
 ): Promise<ApiResult<T>> {
@@ -47,7 +50,7 @@ async function apiRequest<T>(
 
 // These four endpoints respond with an empty `{}` success body — discard it
 // so callers get a genuine `undefined` rather than an empty-but-truthy object.
-async function apiRequestVoid(
+export async function apiRequestVoid(
   path: string,
   init: { method: string; body?: unknown },
 ): Promise<ApiResult<undefined>> {

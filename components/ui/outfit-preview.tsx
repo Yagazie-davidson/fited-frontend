@@ -17,12 +17,17 @@ export interface OutfitPreviewProps {
 export function OutfitPreview({ items, className }: OutfitPreviewProps) {
   return (
     <div
-      className={`relative overflow-hidden rounded-md bg-surface-elevated ${className ?? ""}`}
+      className={`relative overflow-hidden rounded-md bg-surface-canvas shadow-ambient ${className ?? ""}`}
       style={{ aspectRatio: `${CANVAS_ASPECT.width} / ${CANVAS_ASPECT.height}` }}
     >
       {items.map((placed) => {
         const missing = placed.item.deletedAt !== null;
-        const publicId = placed.item.cutoutPublicId;
+        const isCutout = placed.item.cutoutPublicId != null;
+        // Same fallback as the builder canvas: READY items may have no cutout
+        // (the flag-off pipeline never produces one) — show the original.
+        const publicId =
+          placed.item.cutoutPublicId ??
+          (placed.item.status === "READY" ? placed.item.originalPublicId : null);
         return (
           <div
             key={placed.id}
@@ -38,10 +43,11 @@ export function OutfitPreview({ items, className }: OutfitPreviewProps) {
           >
             <div className="relative aspect-square w-full">
               {missing || !publicId ? (
+                // Fixed neutrals — the preview surface is white in both themes.
                 <div
                   data-outfit-missing
                   aria-hidden="true"
-                  className="flex h-full w-full items-center justify-center rounded-sm border border-dashed border-border-hairline text-caption text-text-secondary"
+                  className="flex h-full w-full items-center justify-center rounded-sm border border-dashed border-neutral-300 text-caption text-neutral-500"
                 >
                   ·
                 </div>
@@ -53,7 +59,7 @@ export function OutfitPreview({ items, className }: OutfitPreviewProps) {
                   sizes="(max-width: 640px) 50vw, 25vw"
                   placeholder="blur"
                   blurDataURL={dominantBlurDataUrl(placed.item.dominantHex)}
-                  className="object-contain"
+                  className={`object-contain ${isCutout ? "drop-shadow-cutout" : ""}`}
                 />
               )}
             </div>

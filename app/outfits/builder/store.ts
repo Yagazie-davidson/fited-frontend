@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import type { Outfit, OutfitPlacementInput } from "@/lib/outfit-types";
+import type { LayerSlot } from "@/lib/wardrobe-types";
 import { clampPos, clampScale, normalizeRotation } from "@/lib/outfit-geometry";
+import { arrangeFlatLay } from "@/lib/outfit-layout";
 
 // Transient builder state. Only `placements` is history-tracked (undo/redo is
 // for layout edits); selection and name are not. The whole draft (outfitId +
@@ -107,7 +109,8 @@ interface BuilderState extends BuilderDraft {
   selectedItemId: string | null;
   past: Placement[][];
   future: Placement[][];
-  addItem: (itemId: string, x?: number, y?: number) => void;
+  addItem: (itemId: string, x?: number, y?: number, opts?: { scale?: number; rotation?: number }) => void;
+  arrange: (slots: ReadonlyMap<string, LayerSlot>) => void;
   removeItem: (itemId: string) => void;
   moveItem: (itemId: string, x: number, y: number) => void;
   transformItem: (itemId: string, patch: { scale?: number; rotation?: number }) => void;
@@ -139,15 +142,37 @@ export const useBuilderStore = create<BuilderState>((set, get) => {
     past: [],
     future: [],
 
-    addItem: (itemId, x = 0.5, y = 0.5) =>
+    addItem: (itemId, x = 0.5, y = 0.5, opts = {}) =>
       commit((prev) =>
         prev.some((p) => p.itemId === itemId)
           ? prev
           : [
               ...prev,
-              { itemId, x: clampPos(x), y: clampPos(y), scale: 1, rotation: 0, zIndex: nextZIndex(prev) },
+              {
+                itemId,
+                x: clampPos(x),
+                y: clampPos(y),
+                scale: clampScale(opts.scale ?? 1),
+                rotation: normalizeRotation(opts.rotation ?? 0),
+                zIndex: nextZIndex(prev),
+              },
             ],
       ),
+
+    // One history entry for the whole recomposition, so a single Undo restores
+    // the prior layout. Returning `prev` when nothing changed keeps commit's
+    // reference-equality no-op guard working.
+    arrange: (slots) =>
+      commit((prev) => {
+        const next = arrangeFlatLay(prev, slots);
+        const unchanged = next.every((p, i) => {
+          const q = prev[i]!;
+          return (
+            p.x === q.x && p.y === q.y && p.scale === q.scale && p.rotation === q.rotation && p.zIndex === q.zIndex
+          );
+        });
+        return unchanged ? prev : next;
+      }),
 
     removeItem: (itemId) => {
       commit((prev) => prev.filter((p) => p.itemId !== itemId));

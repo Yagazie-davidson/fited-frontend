@@ -3,10 +3,13 @@ import { render } from "@testing-library/react";
 import { OutfitPreview } from "./outfit-preview";
 import type { OutfitItem } from "@/lib/outfit-types";
 
-// next/image needs the browser Image Optimization runtime; render a plain img.
+// next/image needs the browser Image Optimization runtime; render a plain img
+// (className forwarded — the cutout depth-shadow rule is asserted on it).
 vi.mock("next/image", () => ({
-  // eslint-disable-next-line @next/next/no-img-element -- test stub for next/image
-  default: ({ alt }: { alt: string }) => <img alt={alt} />,
+  default: ({ alt, className }: { alt: string; className?: string }) => (
+    // eslint-disable-next-line @next/next/no-img-element -- test stub for next/image
+    <img alt={alt} className={className} />
+  ),
 }));
 
 function placed(id: string, over: Partial<OutfitItem> = {}): OutfitItem {
@@ -24,6 +27,7 @@ function placed(id: string, over: Partial<OutfitItem> = {}): OutfitItem {
       id,
       name: id,
       categoryId: "c",
+      originalPublicId: `w/u/orig/${id}`,
       cutoutPublicId: `w/u/cut/${id}`,
       dominantHex: "#334455",
       status: "READY",
@@ -44,9 +48,56 @@ describe("OutfitPreview", () => {
   });
 
   test("shows a placeholder (no image) for a soft-deleted member item", () => {
-    const missing = placed("gone", { item: { id: "gone", name: null, categoryId: "c", cutoutPublicId: null, dominantHex: null, status: "READY", deletedAt: "2026-07-13T00:00:00Z" } });
+    const missing = placed("gone", { item: { id: "gone", name: null, categoryId: "c", originalPublicId: "w/u/orig/gone", cutoutPublicId: null, dominantHex: null, status: "READY", deletedAt: "2026-07-13T00:00:00Z" } });
     const { container } = render(<OutfitPreview items={[missing]} />);
     expect(container.querySelectorAll("img").length).toBe(0);
+    expect(container.querySelector("[data-outfit-missing]")).not.toBeNull();
+  });
+
+  // The flag-off pipeline (BG_REMOVAL_ENABLED=false) finalizes items READY with
+  // no cutout; the preview must fall back to the original image exactly like
+  // the builder canvas does, not render a missing placeholder.
+  test("a READY item with no cutout falls back to the original image", () => {
+    const noCutout = placed("a", {
+      item: { id: "a", name: "a", categoryId: "c", originalPublicId: "w/u/orig/a", cutoutPublicId: null, dominantHex: null, status: "READY", deletedAt: null },
+    });
+    const { container } = render(<OutfitPreview items={[noCutout]} />);
+    expect(container.querySelector("[data-outfit-missing]")).toBeNull();
+    expect(container.querySelectorAll("img").length).toBe(1);
+  });
+
+  // §6: the depth drop-shadow follows a cutout's alpha contour; under an
+  // opaque original-photo rectangle the same shadow reads wrong, so the
+  // fallback renders without it.
+  test("a cutout carries the depth shadow; the original-photo fallback doesn't", () => {
+    const withCutout = render(<OutfitPreview items={[placed("a")]} />);
+    expect(withCutout.container.querySelector("img")!.className).toContain("drop-shadow-cutout");
+
+    const fallback = render(
+      <OutfitPreview
+        items={[
+          placed("b", {
+            item: { id: "b", name: "b", categoryId: "c", originalPublicId: "w/u/orig/b", cutoutPublicId: null, dominantHex: null, status: "READY", deletedAt: null },
+          }),
+        ]}
+      />,
+    );
+    expect(fallback.container.querySelector("img")!.className).not.toContain("drop-shadow-cutout");
+  });
+
+  test("the preview surface is paper-white with an ambient shadow", () => {
+    const { container } = render(<OutfitPreview items={[placed("a")]} />);
+    const surface = container.firstElementChild as HTMLElement;
+    expect(surface.className).toContain("bg-surface-canvas");
+    expect(surface.className).toContain("shadow-ambient");
+  });
+
+  // Items still PROCESSING (or FAILED) have no renderable image yet.
+  test("a PROCESSING item without a cutout still shows the placeholder", () => {
+    const processing = placed("b", {
+      item: { id: "b", name: "b", categoryId: "c", originalPublicId: "w/u/orig/b", cutoutPublicId: null, dominantHex: null, status: "PROCESSING", deletedAt: null },
+    });
+    const { container } = render(<OutfitPreview items={[processing]} />);
     expect(container.querySelector("[data-outfit-missing]")).not.toBeNull();
   });
 });
