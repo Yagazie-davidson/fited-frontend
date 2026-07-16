@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { itemNo, tileAspect } from "@/lib/collage";
 import type { ClothingItem } from "@/lib/wardrobe-types";
 
 // Builds a tiny solid-color blur placeholder from an item's dominantHex so the
@@ -18,6 +19,8 @@ export interface GridTileProps {
   /** 0–100 upload progress for the optimistic card. */
   uploadPercent?: number;
   label: string;
+  /** Category display name for the mono caption strip under the image. */
+  caption?: string;
   onOpen: () => void;
   onRetry?: () => void;
   /** When set, the tile shows a heart toggle (hidden on optimistic cards — no server item to favourite yet). */
@@ -29,6 +32,7 @@ export function GridTile({
   previewUrl,
   uploadPercent,
   label,
+  caption,
   onOpen,
   onRetry,
   onToggleFavorite,
@@ -48,12 +52,13 @@ export function GridTile({
   const isFailed = item.status === "FAILED";
 
   return (
-    <div className="dw-fade-in relative aspect-square overflow-hidden rounded-md">
+    <div className="dw-fade-in overflow-hidden rounded-md bg-surface-elevated shadow-ambient">
+      <div className={`relative ${previewUrl ? "aspect-square" : tileAspect(item.id)} overflow-hidden`}>
       <button
         type="button"
         onClick={onOpen}
         aria-label={label}
-        className="group absolute inset-0 h-full w-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+        className="dw-focus group absolute inset-0 h-full w-full cursor-pointer"
         // The dominant colour is a placeholder for opaque renders (processing,
         // uploading, original-photo fallback). A cutout is transparent — paint
         // nothing behind it so the garment sits on the app's own surface.
@@ -98,7 +103,7 @@ export function GridTile({
           onClick={onToggleFavorite}
           aria-pressed={item.isFavorite}
           aria-label={item.isFavorite ? "Remove from favourites" : "Add to favourites"}
-          className={`absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-surface/80 backdrop-blur-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+          className={`dw-focus absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full border border-border-ink bg-surface/80 backdrop-blur-sm transition-colors after:absolute after:-inset-1.5 after:content-[''] ${
             item.isFavorite ? "text-accent" : "text-text-secondary"
           }`}
         >
@@ -124,13 +129,25 @@ export function GridTile({
             <button
               type="button"
               onClick={onRetry}
-              className="rounded-sm px-2 py-0.5 text-caption font-medium text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="dw-focus rounded-sm px-2 py-0.5 font-mono text-caption font-bold uppercase tracking-wide text-accent"
             >
               Retry
             </button>
           )}
         </div>
       )}
+      </div>
+
+      <div className="flex items-baseline justify-between gap-2 border-t border-border-hairline px-3 py-2">
+        <span className="font-mono text-caption uppercase tracking-wider text-text-primary">
+          No. {itemNo(item.id)}
+        </span>
+        {caption && (
+          <span className="truncate font-mono text-caption uppercase tracking-wider text-text-secondary">
+            {caption}
+          </span>
+        )}
+      </div>
     </div>
   );
 }

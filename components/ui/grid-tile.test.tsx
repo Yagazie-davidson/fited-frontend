@@ -87,4 +87,15 @@ describe("GridTile", () => {
     expect(container.querySelector("img")).toBeNull();
     expect(tileButton(container).style.backgroundColor).not.toBe("");
   });
+
+  // Archive caption strip (restyle spec §3.2): deterministic display-only
+  // item number plus the category name when provided.
+  test("shows the archive number and category caption", () => {
+    const { getByText } = render(
+      <GridTile item={item()} label="White shirt" caption="Shirts" onOpen={vi.fn()} />,
+    );
+
+    expect(getByText(/^No\. \d{3}$/)).toBeInTheDocument();
+    expect(getByText("Shirts")).toBeInTheDocument();
+  });
 });

@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
+import { DoodleUnderline } from "@/components/ui/doodle-underline";
 import { GridTile } from "@/components/ui/grid-tile";
+import { tiltDegrees } from "@/lib/collage";
 import type { Category, ClothingItem } from "@/lib/wardrobe-types";
 
 // A grid entry is a real item plus, for optimistic cards, its local preview and
@@ -23,7 +25,10 @@ function tileLabel(categoryName: string, entry: GridEntry): string {
   return `${categoryName}: ${name}, ${statusWord(entry.item)}`;
 }
 
-const GRID_CLASS = "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4";
+// CSS-columns masonry: items flow down columns, so strict reading order is
+// approximate under sort — owner-approved trade-off (restyle spec §3.2), same
+// as Pinterest. Tiles carry deterministic tilt from lib/collage.
+const GRID_CLASS = "columns-2 gap-x-3 sm:columns-3 lg:columns-4";
 
 /**
  * Default (grouped) mode: entries under their category headers, ordered by
@@ -66,9 +71,14 @@ export function ItemGrid({
   }, [grouped, entries, categories]);
 
   const renderTile = (entry: GridEntry, categoryName: string) => (
-    <li key={entry.item.id}>
+    <li
+      key={entry.item.id}
+      className="mb-3 break-inside-avoid"
+      style={{ rotate: `${tiltDegrees(entry.item.id)}deg` }}
+    >
       <GridTile
         item={entry.item}
+        caption={categoryName}
         {...(entry.previewUrl !== undefined ? { previewUrl: entry.previewUrl } : {})}
         {...(entry.uploadPercent !== undefined ? { uploadPercent: entry.uploadPercent } : {})}
         label={tileLabel(categoryName, entry)}
@@ -89,14 +99,17 @@ export function ItemGrid({
 
   return (
     <div className="flex flex-col gap-10">
-      {groups.map(({ category, entries: groupEntries }) => (
+      {groups.map(({ category, entries: groupEntries }, index) => (
         <section key={category.id} aria-labelledby={`cat-${category.id}`}>
-          <h2
-            id={`cat-${category.id}`}
-            className="mb-3 text-small font-semibold uppercase tracking-wide text-text-secondary"
-          >
-            {category.name}
-          </h2>
+          <div className="mb-4 flex flex-col gap-1">
+            <h2 id={`cat-${category.id}`} className="flex items-baseline gap-3">
+              <span className="font-mono text-caption uppercase tracking-[0.2em] text-text-secondary">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span className="font-display text-h2 italic text-text-primary">{category.name}</span>
+            </h2>
+            <DoodleUnderline />
+          </div>
           <ul className={GRID_CLASS}>{groupEntries.map((entry) => renderTile(entry, category.name))}</ul>
         </section>
       ))}

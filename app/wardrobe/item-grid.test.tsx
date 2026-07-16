@@ -68,8 +68,23 @@ describe("ItemGrid", () => {
       />,
     );
 
+    // Editorial headers: zero-padded index + category name (restyle spec §3.2);
+    // sorted by sortOrder, Shoes omitted (empty).
     const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(headings).toEqual(["Shirts", "Trousers"]); // sorted; Shoes omitted (empty)
+    expect(headings).toEqual(["01Shirts", "02Trousers"]);
+  });
+
+  test("grouped sections lay tiles out as CSS-columns masonry", () => {
+    render(
+      <ItemGrid
+        entries={entriesOf(item("1", "c-shirts"))}
+        categories={[shirts]}
+        onOpen={vi.fn()}
+        onRetry={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole("list").className).toContain("columns-2");
   });
 
   test("clicking a tile opens that item", async () => {
