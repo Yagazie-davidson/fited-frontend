@@ -1,36 +1,32 @@
 @import "tailwindcss";
 
 /*
-  Design tokens — engineering spec §7.2.
-  Tailwind v4's default spacing scale (0.25rem base) already produces the
-  spec's 4/8/12/16/24/32/48/64/96 scale via p-1/p-2/p-3/p-4/p-6/p-8/p-12/p-16/p-24,
-  so no custom spacing tokens are needed.
+  Design tokens — swag restyle (editorial × scrapbook), spec
+  docs/superpowers/specs/2026-07-16-swag-restyle-design.md.
+  Light-only "printed page": there is deliberately no dark theme — the app is
+  cream paper and ink for everyone. Token NAMES are unchanged from the M0
+  system so existing components re-skin without edits.
 */
 
 :root {
-  --surface: #fdfcfa;
-  --surface-elevated: #ffffff;
-  --text-primary: #171512;
-  --text-secondary: #6b6560;
-  --accent: #b5622f;
-  --danger: #c23b3b;
-  --border-hairline: #e8e4de;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --surface: #131211;
-    --surface-elevated: #1c1a18;
-    --text-primary: #f2efe9;
-    --text-secondary: #a39b92;
-    --accent: #d98452;
-    --danger: #e0645f;
-    --border-hairline: #302c28;
-  }
+  --surface: #f6f2e9;
+  --surface-elevated: #fffdf8;
+  --text-primary: #1a1712;
+  --text-secondary: #5f584e;
+  --accent: #e03131;
+  --danger: #b42318;
+  --annotation: #2947c9;
+  --highlight: #f7e04b;
+  --border-ink: #1a1712;
+  --border-hairline: #e5dfd2;
 }
 
 @theme inline {
   --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Wired up from next/font variables set on <html> in app/layout.tsx. */
+  --font-display: var(--font-instrument-serif), Georgia, serif;
+  --font-mono: var(--font-space-mono), ui-monospace, monospace;
+  --font-hand: var(--font-caveat), cursive;
 
   --color-surface: var(--surface);
   --color-surface-elevated: var(--surface-elevated);
@@ -38,38 +34,36 @@
   --color-text-secondary: var(--text-secondary);
   --color-accent: var(--accent);
   --color-danger: var(--danger);
+  --color-annotation: var(--annotation);
+  --color-highlight: var(--highlight);
+  --color-border-ink: var(--border-ink);
   --color-border-hairline: var(--border-hairline);
 
   /*
-    Outfit canvas ground — deliberately theme-invariant (no dark override):
-    cutout photography reads as content, like a photo, and cutout edges assume
-    a light ground. Anything drawn ON this surface must use fixed values too
-    (fixed neutral grays for hints/placeholders; accent-on-canvas below), not
-    theme tokens, since the surface no longer follows the theme.
+    Outfit canvas ground — deliberately theme-invariant white: cutout
+    photography reads as content, and cutout edges assume a light ground.
+    Unchanged from the flat-lay spec. On the printed page it reads as the
+    photo area. Accent-on-canvas is the editorial red (~4:1 on white).
   */
   --color-surface-canvas: #ffffff;
-  /* Light-theme accent pinned for on-canvas chrome: the dark-theme accent
-     (#d98452) drops below 3:1 against the always-white canvas. */
-  --color-accent-on-canvas: #b5622f;
+  --color-accent-on-canvas: #e03131;
 
-  /* The canvas floats on ambient shadow instead of sitting in a hairline box;
-     cutouts get a faint contour-following depth shadow (never the opaque
-     original-photo fallback, where a rectangle shadow reads wrong). */
   --shadow-ambient: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.08);
+  --shadow-sticker: 2px 2px 0 var(--border-ink);
   --drop-shadow-cutout: 0 6px 12px rgb(0 0 0 / 0.12);
 
-  /* Type scale: 34/28/22/17/15/13, tracking -0.02em headings / 0 body / +0.01em captions */
-  --text-display: 2.125rem;
-  --text-display--line-height: 1.1;
-  --text-display--letter-spacing: -0.02em;
+  /* Type scale: display grows to editorial size; the rest holds. */
+  --text-display: 2.75rem;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.01em;
 
   --text-h1: 1.75rem;
   --text-h1--line-height: 1.1;
-  --text-h1--letter-spacing: -0.02em;
+  --text-h1--letter-spacing: -0.01em;
 
   --text-h2: 1.375rem;
   --text-h2--line-height: 1.2;
-  --text-h2--letter-spacing: -0.02em;
+  --text-h2--letter-spacing: -0.01em;
 
   --text-body: 1.0625rem;
   --text-body--line-height: 1.5;
@@ -83,9 +77,10 @@
   --text-caption--line-height: 1.4;
   --text-caption--letter-spacing: 0.01em;
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  /* Sharper, zine-like. Nested surfaces: outer radius = inner + padding. */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
 }
 
 body {
@@ -95,9 +90,77 @@ body {
 }
 
 /*
-  Shimmer for PROCESSING items and skeletons — a slow, low-contrast sweep, not
-  a spinner (spec §7: "purposeful, restrained animation"). Honors reduced-motion
-  by holding a static tint instead of animating a full-viewport-adjacent sweep.
+  Paper grain — one inline SVG noise tile over everything (fixed overlay, 3.5%
+  opacity, no pointer events). The zine look. If real-device scrolling ever
+  stutters, the disclosed fallback is moving this to a tiling background-image
+  on body (grain under cards instead of over everything) — spec §2.3.
+*/
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+}
+
+/*
+  Scrapbook kit. Lives in @layer components so plain Tailwind utilities on the
+  same element (e.g. bg-highlight on an active chip, bg-accent on a primary
+  sticker CTA) still win the cascade — unlayered rules would beat Tailwind's
+  layered utilities.
+*/
+@layer components {
+  /* Sticker: bright paper, hard ink border, hard offset shadow. Deliberately
+     NOT soft shadows — the harshness is the aesthetic (spec §4 exception).
+     Press feedback per better-ui: scale exactly 0.96, interruptible CSS
+     transition, scoped transition property. */
+  .dw-sticker {
+    background: var(--color-surface-elevated);
+    border: 1.5px solid var(--color-border-ink);
+    box-shadow: 2px 2px 0 var(--color-border-ink);
+    transition-property: scale;
+    transition-duration: 120ms;
+    transition-timing-function: ease-out;
+  }
+  .dw-sticker:active {
+    scale: 0.96;
+  }
+
+  /* Tape strip pinned top-center of a paper card. Parent needs visible
+     overflow. */
+  .dw-tape {
+    position: relative;
+  }
+  .dw-tape::before {
+    content: "";
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    z-index: 1;
+    width: 72px;
+    height: 22px;
+    translate: -50% 0;
+    rotate: -4deg;
+    background: rgb(220 210 190 / 0.55);
+  }
+
+  /* Focus: 2px ink outline, offset 2 (spec §5). Replaces the old
+     focus-visible:ring-accent pattern file-by-file as surfaces are touched. */
+  .dw-focus {
+    outline: none;
+  }
+  .dw-focus:focus-visible {
+    outline: 2px solid var(--color-text-primary);
+    outline-offset: 2px;
+  }
+}
+
+/*
+  Shimmer for PROCESSING items and skeletons — unchanged behavior, new paper
+  tones. Honors reduced-motion by holding a static tint.
 */
 @keyframes dw-shimmer {
   0% {
@@ -141,5 +204,8 @@ body {
   }
   .dw-fade-in {
     animation: none;
+  }
+  .dw-sticker {
+    transition-duration: 0ms;
   }
 }

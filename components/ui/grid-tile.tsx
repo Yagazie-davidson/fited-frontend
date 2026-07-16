@@ -6,7 +6,7 @@ import type { ClothingItem } from "@/lib/wardrobe-types";
 // a grey box (spec §7 "blur/dominant-color placeholder"). Falls back to a
 // neutral tint when the pipeline hasn't extracted a colour yet.
 export function dominantBlurDataUrl(hex: string | null): string {
-  const fill = hex && /^#?[0-9a-fA-F]{6}$/.test(hex) ? (hex.startsWith("#") ? hex : `#${hex}`) : "#e8e4de";
+  const fill = hex && /^#?[0-9a-fA-F]{6}$/.test(hex) ? (hex.startsWith("#") ? hex : `#${hex}`) : "#e5dfd2";
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="${fill}"/></svg>`;
   return `data:image/svg+xml;base64,${btoa(svg)}`;
 }
