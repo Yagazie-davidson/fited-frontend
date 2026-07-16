@@ -43,7 +43,7 @@ function TrayThumb({ item, placed, onAdd }: { item: ClothingItem; placed: boolea
       // from starting a drag, and dnd-kit suppresses the click that follows a
       // real drag — so this only fires for genuine taps (§5.3).
       onClick={placed ? undefined : () => onAdd(item.id)}
-      className={`dw-focus relative h-20 w-20 flex-shrink-0 touch-none overflow-hidden rounded-sm border border-border-hairline bg-surface-elevated shadow-ambient ${
+      className={`dw-focus relative h-20 w-20 flex-shrink-0 touch-none overflow-hidden rounded-sm border border-border-hairline bg-surface-elevated ${
         placed ? "opacity-40" : "cursor-grab active:cursor-grabbing"
       } ${isDragging ? "opacity-30" : ""}`}
       {...(placed ? {} : listeners)}

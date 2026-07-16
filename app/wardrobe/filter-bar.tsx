@@ -87,8 +87,10 @@ function Chip({
       onClick={onClick}
       aria-pressed={active}
       {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
-      className={`dw-sticker dw-focus shrink-0 rounded-full px-3 py-1.5 font-mono text-caption font-bold uppercase tracking-wide ${
-        active ? "bg-highlight text-text-primary" : "text-text-secondary"
+      className={`dw-focus shrink-0 rounded-sm border px-3 py-1.5 text-caption font-medium uppercase transition-colors ${
+        active
+          ? "border-accent bg-accent text-white"
+          : "border-border-hairline bg-surface-elevated text-text-secondary"
       }`}
     >
       {children}
@@ -170,7 +172,7 @@ export function FilterBar({
           onChange={handleSearchInput}
           placeholder="Search your wardrobe"
           aria-label="Search your wardrobe"
-          className="dw-focus w-full rounded-full border border-border-ink bg-surface-elevated py-2.5 pl-11 pr-4 font-mono text-small text-text-primary placeholder:text-caption placeholder:uppercase placeholder:tracking-wide placeholder:text-text-secondary"
+          className="dw-focus w-full rounded-sm border border-border-hairline bg-surface-elevated py-2.5 pl-11 pr-4 text-small text-text-primary placeholder:text-text-secondary"
         />
       </div>
 
@@ -216,13 +218,13 @@ export function FilterBar({
           </span>
         </Chip>
 
-        <label className="dw-sticker flex items-center gap-1.5 rounded-full py-1.5 pl-3 pr-2 font-mono text-caption font-bold uppercase tracking-wide text-text-secondary">
+        <label className="flex items-center gap-1.5 rounded-sm border border-border-hairline bg-surface-elevated py-1.5 pl-3 pr-2 text-caption font-medium uppercase text-text-secondary">
           Sort
           <select
             value={filters.sort ?? "newest"}
             onChange={(e) => onChange({ ...filters, sort: e.target.value as ItemSort })}
             aria-label="Sort by"
-            className="dw-focus bg-transparent font-mono text-caption font-bold uppercase tracking-wide text-text-primary"
+            className="dw-focus bg-transparent text-caption font-medium uppercase text-text-primary"
           >
             {ITEM_SORTS.map((sort) => (
               <option key={sort} value={sort}>
@@ -236,7 +238,7 @@ export function FilterBar({
           <span className="flex items-center gap-1.5">
             Filters
             {facetCount > 0 && (
-              <span className="flex h-4 min-w-4 items-center justify-center rounded-full border border-border-ink bg-surface px-1 text-[11px] font-semibold text-text-primary">
+              <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-[11px] font-semibold text-text-primary">
                 {facetCount}
               </span>
             )}
@@ -254,7 +256,7 @@ export function FilterBar({
 function FacetSection({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="font-mono text-caption uppercase tracking-wider text-text-secondary">{label}</legend>
+      <legend className="font-mono text-caption uppercase text-text-secondary">{label}</legend>
       <div className="flex flex-wrap gap-2">{children}</div>
     </fieldset>
   );
@@ -367,14 +369,14 @@ function FilterSheetBody({
         <button
           type="button"
           onClick={onClose}
-          className="dw-sticker dw-focus flex-1 rounded-full bg-accent px-6 py-3 font-mono text-small font-bold uppercase tracking-wider text-white"
+          className="dw-focus flex-1 rounded-sm bg-accent px-6 py-3 text-caption font-medium uppercase tracking-wide text-white"
         >
           Show items
         </button>
         <button
           type="button"
           onClick={clearAll}
-          className="dw-focus rounded-full px-4 py-3 font-mono text-small font-bold uppercase tracking-wide text-text-secondary"
+          className="dw-focus rounded-sm px-4 py-3 text-caption font-medium uppercase text-text-secondary underline underline-offset-2"
         >
           Clear all
         </button>

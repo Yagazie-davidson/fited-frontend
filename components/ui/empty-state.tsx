@@ -19,15 +19,14 @@ export function EmptyState({
       {icon ? (
         <div
           aria-hidden="true"
-          className="flex h-20 w-20 items-center justify-center rounded-full border border-border-ink bg-surface-elevated text-accent"
+          className="flex h-20 w-20 items-center justify-center rounded-full border border-border-hairline bg-surface-elevated text-text-primary"
         >
           {icon}
         </div>
       ) : null}
       <div className="flex max-w-xs flex-col gap-2">
-        <h2 className="font-display text-h2 italic text-text-primary">{title}</h2>
-        {/* The handwritten aside — the one place Caveat lives (restyle spec §3.5). */}
-        <p className="-rotate-2 font-hand text-[1.35rem] leading-snug text-annotation">{description}</p>
+        <h2 className="text-h2 font-semibold text-text-primary">{title}</h2>
+        <p className="text-small text-text-secondary">{description}</p>
       </div>
       {action}
     </div>

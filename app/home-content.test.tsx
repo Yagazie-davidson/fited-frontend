@@ -13,12 +13,12 @@ describe("HomeContent", () => {
     vi.unstubAllGlobals();
   });
 
-  test("shows the editorial kicker line", () => {
+  test("shows the wordmark", () => {
     vi.stubGlobal("fetch", vi.fn().mockReturnValue(new Promise(() => {})));
 
     render(<HomeContent />);
 
-    expect(screen.getByText("Your closet, digitized")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: /digital wardrobe/i })).toBeInTheDocument();
 
     vi.unstubAllGlobals();
   });

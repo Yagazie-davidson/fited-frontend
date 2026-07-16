@@ -4,7 +4,7 @@
   "description": "Your wardrobe, in your pocket.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f6f2e9",
-  "theme_color": "#f6f2e9",
+  "background_color": "#f4f4f2",
+  "theme_color": "#f4f4f2",
   "icons": []
 }

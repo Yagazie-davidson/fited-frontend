@@ -98,8 +98,8 @@ describe("FilterBar", () => {
     rerender(<FilterBar filters={{ categoryId: "c-shirts" }} onChange={onChange} categories={categories} />);
     const selectedShirts = screen.getByRole("button", { name: "Shirts" });
     expect(selectedShirts).toHaveAttribute("aria-pressed", "true");
-    // Active chips read as a highlighter swipe (restyle spec §3.2).
-    expect(selectedShirts.className).toContain("bg-highlight");
+    // Active chips invert to ink (archive restyle).
+    expect(selectedShirts.className).toContain("bg-accent");
     await u.click(selectedShirts);
     expect(onChange).toHaveBeenCalledWith({ categoryId: undefined });
   });

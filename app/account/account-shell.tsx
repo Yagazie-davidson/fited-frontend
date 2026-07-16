@@ -60,7 +60,7 @@ export function AccountShell({ user }: { user: ApiSessionUser }) {
       )}
 
       <div className="flex flex-col gap-1 text-center">
-        <p className="font-display text-h2 italic text-text-primary">{user.displayName ?? user.email}</p>
+        <p className="text-body font-medium text-text-primary">{user.displayName ?? user.email}</p>
         <p className="font-mono text-caption text-text-secondary">{user.email}</p>
       </div>
 
@@ -69,7 +69,7 @@ export function AccountShell({ user }: { user: ApiSessionUser }) {
           type="button"
           onClick={handleSignOut}
           disabled={isBusy}
-          className="dw-sticker dw-focus rounded-md px-4 py-3 font-mono text-small font-bold uppercase tracking-wide text-text-primary disabled:opacity-60"
+          className="dw-focus rounded-sm border border-text-primary px-4 py-3 text-caption font-medium uppercase tracking-wide text-text-primary disabled:opacity-60"
         >
           Sign out
         </button>
@@ -77,7 +77,7 @@ export function AccountShell({ user }: { user: ApiSessionUser }) {
           type="button"
           onClick={handleSignOutAll}
           disabled={isBusy}
-          className="dw-sticker dw-focus rounded-md px-4 py-3 font-mono text-small font-bold uppercase tracking-wide text-text-primary disabled:opacity-60"
+          className="dw-focus rounded-sm border border-text-primary px-4 py-3 text-caption font-medium uppercase tracking-wide text-text-primary disabled:opacity-60"
         >
           Sign out everywhere
         </button>
@@ -90,7 +90,7 @@ export function AccountShell({ user }: { user: ApiSessionUser }) {
             <span className="font-medium text-text-primary">{DELETE_CONFIRMATION_PHRASE}</span> to
             confirm.
           </p>
-          <label htmlFor="delete-confirm" className="font-mono text-caption uppercase tracking-wider text-text-secondary">
+          <label htmlFor="delete-confirm" className="text-caption font-medium uppercase text-text-secondary">
             Type &ldquo;{DELETE_CONFIRMATION_PHRASE}&rdquo; to confirm
           </label>
           <input
@@ -99,7 +99,7 @@ export function AccountShell({ user }: { user: ApiSessionUser }) {
             value={confirmText}
             disabled={isBusy}
             onChange={(event) => setConfirmText(event.target.value)}
-            className="dw-focus rounded-md border border-border-ink bg-surface-elevated px-4 py-3 text-body text-text-primary"
+            className="dw-focus rounded-sm border border-border-hairline bg-surface-elevated px-4 py-3 text-body text-text-primary"
           />
           <div className="flex gap-3">
             <button
@@ -109,7 +109,7 @@ export function AccountShell({ user }: { user: ApiSessionUser }) {
                 setConfirmText("");
               }}
               disabled={isBusy}
-              className="dw-sticker dw-focus flex-1 rounded-md px-4 py-3 font-mono text-small font-bold uppercase tracking-wide text-text-primary disabled:opacity-60"
+              className="dw-focus flex-1 rounded-sm border border-text-primary px-4 py-3 text-caption font-medium uppercase tracking-wide text-text-primary disabled:opacity-60"
             >
               Cancel
             </button>
@@ -117,7 +117,7 @@ export function AccountShell({ user }: { user: ApiSessionUser }) {
               type="button"
               onClick={handleConfirmDelete}
               disabled={!isConfirmed || isBusy}
-              className="dw-sticker dw-focus flex-1 rounded-md bg-danger px-4 py-3 font-mono text-small font-bold uppercase tracking-wide text-white disabled:opacity-60"
+              className="dw-focus flex-1 rounded-sm bg-danger px-4 py-3 text-caption font-medium uppercase tracking-wide text-white disabled:opacity-60"
             >
               Permanently delete
             </button>
@@ -128,7 +128,7 @@ export function AccountShell({ user }: { user: ApiSessionUser }) {
           type="button"
           onClick={() => setState({ view: "confirming-delete" })}
           disabled={isBusy}
-          className="dw-focus font-mono text-caption font-bold uppercase tracking-wide text-danger disabled:opacity-60"
+          className="dw-focus text-caption font-medium uppercase text-danger underline underline-offset-2 disabled:opacity-60"
         >
           Delete account
         </button>

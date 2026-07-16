@@ -24,20 +24,17 @@ export default async function AccountPage() {
   return (
     <main className="flex min-h-full flex-1 flex-col items-center justify-center gap-16 px-6 py-24 md:px-12">
       <div className="flex max-w-md flex-col items-center gap-4 text-center">
-        <p className="font-mono text-caption uppercase tracking-[0.2em] text-text-secondary">
-          The back office
-        </p>
-        <h1 className="font-display text-display italic text-text-primary">Your account</h1>
+        <h1 className="text-h1 font-semibold uppercase tracking-tight text-text-primary">Your account</h1>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/wardrobe"
-            className="dw-sticker dw-focus rounded-full px-6 py-3 font-mono text-small font-bold uppercase tracking-wider text-text-primary"
+            className="dw-focus rounded-sm bg-accent px-6 py-3 text-caption font-medium uppercase tracking-wide text-white"
           >
             Wardrobe
           </Link>
           <Link
             href="/outfits"
-            className="dw-sticker dw-focus rounded-full px-6 py-3 font-mono text-small font-bold uppercase tracking-wider text-text-primary"
+            className="dw-focus rounded-sm border border-text-primary px-6 py-3 text-caption font-medium uppercase tracking-wide text-text-primary"
           >
             Outfits
           </Link>

@@ -1,9 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { DoodleUnderline } from "@/components/ui/doodle-underline";
 import { GridTile } from "@/components/ui/grid-tile";
-import { tiltDegrees } from "@/lib/collage";
 import type { Category, ClothingItem } from "@/lib/wardrobe-types";
 
 // A grid entry is a real item plus, for optimistic cards, its local preview and
@@ -25,10 +23,9 @@ function tileLabel(categoryName: string, entry: GridEntry): string {
   return `${categoryName}: ${name}, ${statusWord(entry.item)}`;
 }
 
-// CSS-columns masonry: items flow down columns, so strict reading order is
-// approximate under sort — owner-approved trade-off (restyle spec §3.2), same
-// as Pinterest. Tiles carry deterministic tilt from lib/collage.
-const GRID_CLASS = "columns-2 gap-x-3 sm:columns-3 lg:columns-4";
+// Uniform dense grid — the archive look. Reading order is real (unlike the
+// rejected masonry pass), so sorting reads correctly.
+const GRID_CLASS = "grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4";
 
 /**
  * Default (grouped) mode: entries under their category headers, ordered by
@@ -71,11 +68,7 @@ export function ItemGrid({
   }, [grouped, entries, categories]);
 
   const renderTile = (entry: GridEntry, categoryName: string) => (
-    <li
-      key={entry.item.id}
-      className="mb-3 break-inside-avoid"
-      style={{ rotate: `${tiltDegrees(entry.item.id)}deg` }}
-    >
+    <li key={entry.item.id}>
       <GridTile
         item={entry.item}
         caption={categoryName}
@@ -99,17 +92,14 @@ export function ItemGrid({
 
   return (
     <div className="flex flex-col gap-10">
-      {groups.map(({ category, entries: groupEntries }, index) => (
+      {groups.map(({ category, entries: groupEntries }) => (
         <section key={category.id} aria-labelledby={`cat-${category.id}`}>
-          <div className="mb-4 flex flex-col gap-1">
-            <h2 id={`cat-${category.id}`} className="flex items-baseline gap-3">
-              <span className="font-mono text-caption uppercase tracking-[0.2em] text-text-secondary">
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <span className="font-display text-h2 italic text-text-primary">{category.name}</span>
-            </h2>
-            <DoodleUnderline />
-          </div>
+          <h2
+            id={`cat-${category.id}`}
+            className="mb-2 border-b border-border-hairline pb-1.5 font-mono text-caption uppercase text-text-secondary"
+          >
+            {category.name} ({groupEntries.length})
+          </h2>
           <ul className={GRID_CLASS}>{groupEntries.map((entry) => renderTile(entry, category.name))}</ul>
         </section>
       ))}

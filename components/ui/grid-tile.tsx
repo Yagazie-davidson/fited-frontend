@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { itemNo, tileAspect } from "@/lib/collage";
+import { itemNo } from "@/lib/collage";
 import type { ClothingItem } from "@/lib/wardrobe-types";
 
 // Builds a tiny solid-color blur placeholder from an item's dominantHex so the
@@ -52,8 +52,8 @@ export function GridTile({
   const isFailed = item.status === "FAILED";
 
   return (
-    <div className="dw-fade-in overflow-hidden rounded-md bg-surface-elevated shadow-ambient">
-      <div className={`relative ${previewUrl ? "aspect-square" : tileAspect(item.id)} overflow-hidden`}>
+    <div className="dw-fade-in overflow-hidden rounded-sm border border-border-hairline bg-surface-elevated">
+      <div className="relative aspect-[3/4] overflow-hidden">
       <button
         type="button"
         onClick={onOpen}
@@ -103,7 +103,7 @@ export function GridTile({
           onClick={onToggleFavorite}
           aria-pressed={item.isFavorite}
           aria-label={item.isFavorite ? "Remove from favourites" : "Add to favourites"}
-          className={`dw-focus absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full border border-border-ink bg-surface/80 backdrop-blur-sm transition-colors after:absolute after:-inset-1.5 after:content-[''] ${
+          className={`dw-focus absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-surface/80 backdrop-blur-sm transition-colors after:absolute after:-inset-1.5 after:content-[''] ${
             item.isFavorite ? "text-accent" : "text-text-secondary"
           }`}
         >
@@ -129,7 +129,7 @@ export function GridTile({
             <button
               type="button"
               onClick={onRetry}
-              className="dw-focus rounded-sm px-2 py-0.5 font-mono text-caption font-bold uppercase tracking-wide text-accent"
+              className="dw-focus rounded-sm px-2 py-0.5 text-caption font-medium uppercase text-text-primary underline underline-offset-2"
             >
               Retry
             </button>
@@ -138,12 +138,12 @@ export function GridTile({
       )}
       </div>
 
-      <div className="flex items-baseline justify-between gap-2 border-t border-border-hairline px-3 py-2">
-        <span className="font-mono text-caption uppercase tracking-wider text-text-primary">
+      <div className="flex items-baseline justify-between gap-2 border-t border-border-hairline px-2.5 py-1.5">
+        <span className="font-mono text-[11px] uppercase text-text-primary">
           No. {itemNo(item.id)}
         </span>
         {caption && (
-          <span className="truncate font-mono text-caption uppercase tracking-wider text-text-secondary">
+          <span className="truncate font-mono text-[11px] uppercase text-text-secondary">
             {caption}
           </span>
         )}

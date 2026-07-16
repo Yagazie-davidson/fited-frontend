@@ -209,14 +209,14 @@ export function BuilderView({ editId }: BuilderViewProps) {
             onChange={(e) => setName(e.target.value)}
             placeholder="Untitled outfit"
             aria-label="Outfit name"
-            className="dw-focus flex-1 rounded-md border border-border-ink bg-surface-elevated px-3 py-2 text-body text-text-primary"
+            className="dw-focus flex-1 rounded-sm border border-border-hairline bg-surface-elevated px-3 py-2 text-body text-text-primary"
           />
           <button
             type="button"
             onClick={undo}
             disabled={past.length === 0}
             aria-label="Undo"
-            className="dw-sticker dw-focus rounded-full px-3 py-2 font-mono text-caption font-bold uppercase tracking-wide text-text-primary disabled:opacity-40"
+            className="dw-focus rounded-sm border border-text-primary px-3 py-2 text-caption font-medium uppercase text-text-primary disabled:opacity-40"
           >
             Undo
           </button>
@@ -225,7 +225,7 @@ export function BuilderView({ editId }: BuilderViewProps) {
             onClick={redo}
             disabled={future.length === 0}
             aria-label="Redo"
-            className="dw-sticker dw-focus rounded-full px-3 py-2 font-mono text-caption font-bold uppercase tracking-wide text-text-primary disabled:opacity-40"
+            className="dw-focus rounded-sm border border-text-primary px-3 py-2 text-caption font-medium uppercase text-text-primary disabled:opacity-40"
           >
             Redo
           </button>
@@ -234,7 +234,7 @@ export function BuilderView({ editId }: BuilderViewProps) {
             onClick={() => arrange(slots)}
             disabled={placements.length === 0}
             aria-label="Arrange"
-            className="dw-sticker dw-focus rounded-full px-3 py-2 font-mono text-caption font-bold uppercase tracking-wide text-text-primary disabled:opacity-40"
+            className="dw-focus rounded-sm border border-text-primary px-3 py-2 text-caption font-medium uppercase text-text-primary disabled:opacity-40"
           >
             Arrange
           </button>
@@ -242,7 +242,7 @@ export function BuilderView({ editId }: BuilderViewProps) {
             type="button"
             onClick={() => void handleSave()}
             disabled={placements.length === 0 || saving}
-            className="dw-sticker dw-focus rounded-full bg-accent px-5 py-2 font-mono text-caption font-bold uppercase tracking-wide text-white disabled:opacity-40"
+            className="dw-focus rounded-sm bg-accent px-5 py-2 text-caption font-medium uppercase tracking-wide text-white disabled:opacity-40"
           >
             {saving ? "Saving…" : "Save"}
           </button>
@@ -267,7 +267,7 @@ export function BuilderView({ editId }: BuilderViewProps) {
             {activeDrag && (
               <div
                 data-drag-overlay
-                className="relative h-20 w-20 overflow-hidden rounded-sm border border-border-hairline bg-surface-elevated shadow-ambient"
+                className="relative h-20 w-20 overflow-hidden rounded-sm border border-border-hairline bg-surface-elevated"
               >
                 <TrayThumbImage item={activeDrag} />
               </div>

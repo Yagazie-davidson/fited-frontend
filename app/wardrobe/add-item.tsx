@@ -88,7 +88,7 @@ export function AddItem({
       <button
         type="button"
         onClick={() => inputRef.current?.click()}
-        className="dw-sticker dw-focus rounded-full bg-accent px-6 py-3 font-mono text-small font-bold uppercase tracking-wider text-white"
+        className="dw-focus rounded-sm bg-accent px-6 py-3 text-caption font-medium uppercase tracking-wide text-white"
       >
         Add item
       </button>

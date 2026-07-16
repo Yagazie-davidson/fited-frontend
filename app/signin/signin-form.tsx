@@ -33,7 +33,7 @@ export function SignInForm({
     const mailboxUrl = deriveMailboxUrl(state.email);
     return (
       <div className="flex flex-col items-center gap-3 text-center" role="status">
-        <h1 className="font-display text-h1 italic text-text-primary">Check your email</h1>
+        <h1 className="text-h1 font-semibold text-text-primary">Check your email</h1>
         <p className="text-body text-text-secondary">
           We sent a sign-in link to {state.email}. It expires in 15 minutes.
         </p>
@@ -63,7 +63,7 @@ export function SignInForm({
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
-          <label htmlFor="email" className="font-mono text-caption uppercase tracking-wider text-text-secondary">
+          <label htmlFor="email" className="text-caption font-medium uppercase text-text-secondary">
             Email
           </label>
           <input
@@ -75,13 +75,13 @@ export function SignInForm({
             value={email}
             disabled={isSubmitting}
             onChange={(event) => setEmail(event.target.value)}
-            className="dw-focus rounded-md border border-border-ink bg-surface-elevated px-4 py-3 text-body text-text-primary"
+            className="dw-focus rounded-sm border border-border-hairline bg-surface-elevated px-4 py-3 text-body text-text-primary"
           />
         </div>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="dw-sticker dw-focus rounded-md bg-accent px-4 py-3 font-mono text-small font-bold uppercase tracking-wider text-white disabled:opacity-60"
+          className="dw-focus rounded-sm bg-accent px-4 py-3 text-caption font-medium uppercase tracking-wide text-white disabled:opacity-60"
         >
           {isSubmitting ? "Sending…" : "Continue with email"}
         </button>
@@ -95,7 +95,7 @@ export function SignInForm({
 
       <a
         href={googleHref}
-        className="dw-sticker dw-focus rounded-md px-4 py-3 text-center font-mono text-small font-bold uppercase tracking-wider text-text-primary"
+        className="dw-focus rounded-sm border border-text-primary px-4 py-3 text-center text-caption font-medium uppercase tracking-wide text-text-primary"
       >
         Continue with Google
       </a>

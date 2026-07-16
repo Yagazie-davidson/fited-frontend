@@ -40,26 +40,13 @@ export function HomeContent() {
 
   return (
     <main className="flex min-h-full flex-1 flex-col items-center justify-center gap-16 px-6 py-24 md:px-12">
-      <div className="flex max-w-md flex-col items-center gap-5 text-center">
-        <p
-          className="dw-fade-in font-mono text-caption uppercase tracking-[0.2em] text-text-secondary"
-          style={{ animationDelay: "0ms" }}
-        >
-          Your closet, digitized
-        </p>
-        <h1
-          className="dw-fade-in font-display text-[clamp(2.5rem,8vw,3.5rem)] italic leading-[1.05] text-text-primary"
-          style={{ animationDelay: "100ms" }}
-        >
+      <div className="dw-fade-in flex max-w-md flex-col items-center gap-6 text-center">
+        <h1 className="text-h1 font-semibold uppercase tracking-tight text-text-primary">
           Digital Wardrobe
         </h1>
-        <p className="dw-fade-in text-body text-text-secondary" style={{ animationDelay: "200ms" }}>
-          Every piece you own. Every fit you love.
-        </p>
         <a
           href="/signin"
-          className="dw-sticker dw-focus dw-fade-in rounded-full px-6 py-3 font-mono text-small font-bold uppercase tracking-wider text-text-primary"
-          style={{ animationDelay: "300ms" }}
+          className="dw-focus rounded-sm bg-accent px-6 py-3 text-caption font-medium uppercase tracking-wide text-white"
         >
           Sign in
         </a>
@@ -74,7 +61,7 @@ function StatusCard({ state }: { state: FetchState }) {
   return (
     <div className="flex w-full max-w-sm flex-col gap-3 rounded-md border border-border-hairline bg-surface-elevated p-6">
       <div className="flex items-center justify-between">
-        <span className="font-mono text-caption uppercase tracking-wider text-text-secondary">
+        <span className="font-mono text-caption uppercase text-text-secondary">
           API status
         </span>
         <StatusPill state={state} />
