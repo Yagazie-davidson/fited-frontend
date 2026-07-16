@@ -19,7 +19,7 @@ export function OutfitsView() {
   const buildCta = (
     <Link
       href="/outfits/builder"
-      className="inline-flex items-center rounded-full bg-accent px-5 py-2.5 text-small font-medium text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="dw-sticker dw-focus inline-flex items-center rounded-full bg-accent px-5 py-2.5 font-mono text-caption font-bold uppercase tracking-wide text-white"
     >
       New outfit
     </Link>
@@ -28,7 +28,12 @@ export function OutfitsView() {
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10 md:px-8">
       <div className="mb-6 flex items-center justify-between gap-4">
-        <h1 className="text-display font-semibold text-text-primary">Outfits</h1>
+        <div className="flex flex-col gap-1">
+          <p className="font-mono text-caption uppercase tracking-[0.2em] text-text-secondary">
+            Saved fits
+          </p>
+          <h1 className="font-display text-h1 italic text-text-primary">Outfits</h1>
+        </div>
         {!empty && buildCta}
       </div>
 
@@ -46,7 +51,7 @@ export function OutfitsView() {
           <button
             type="button"
             onClick={() => void refetch()}
-            className="rounded-full border border-border-hairline px-5 py-2.5 text-small font-medium text-text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="dw-sticker dw-focus rounded-full px-5 py-2.5 font-mono text-caption font-bold uppercase tracking-wide text-text-primary"
           >
             Try again
           </button>
@@ -63,16 +68,17 @@ export function OutfitsView() {
 
       {!isLoading && !isError && outfits.length > 0 && (
         <>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="columns-2 gap-x-4 sm:columns-3 lg:columns-4">
             {outfits.map((outfit) => (
-              <OutfitCard
-                key={outfit.id}
-                outfit={outfit}
-                onOpen={() => setSelectedId(outfit.id)}
-                onToggleFavorite={() =>
-                  toggleFavorite.mutate({ id: outfit.id, favorite: !outfit.isFavorite })
-                }
-              />
+              <div key={outfit.id} className="mb-4 break-inside-avoid pt-3">
+                <OutfitCard
+                  outfit={outfit}
+                  onOpen={() => setSelectedId(outfit.id)}
+                  onToggleFavorite={() =>
+                    toggleFavorite.mutate({ id: outfit.id, favorite: !outfit.isFavorite })
+                  }
+                />
+              </div>
             ))}
           </div>
           {hasNextPage && (
@@ -81,7 +87,7 @@ export function OutfitsView() {
                 type="button"
                 onClick={() => void fetchNextPage()}
                 disabled={isFetchingNextPage}
-                className="rounded-full border border-border-hairline px-5 py-2.5 text-small font-medium text-text-primary disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="dw-sticker dw-focus rounded-full px-5 py-2.5 font-mono text-caption font-bold uppercase tracking-wide text-text-primary disabled:opacity-50"
               >
                 {isFetchingNextPage ? "Loading…" : "Load more"}
               </button>

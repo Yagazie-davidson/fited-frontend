@@ -54,5 +54,7 @@ describe("OutfitsView", () => {
     render(<OutfitsView />);
     expect(screen.getByText("Friday")).toBeTruthy();
     expect(screen.getByText("Sunday")).toBeTruthy();
+    // Mono meta line (restyle spec §3.3): unworn outfits read "New fit".
+    expect(screen.getAllByText("New fit")).toHaveLength(2);
   });
 });

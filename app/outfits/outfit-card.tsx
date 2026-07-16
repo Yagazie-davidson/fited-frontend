@@ -1,6 +1,7 @@
 "use client";
 
 import { OutfitPreview } from "@/components/ui/outfit-preview";
+import { tiltDegrees } from "@/lib/collage";
 import type { Outfit } from "@/lib/outfit-types";
 
 export interface OutfitCardProps {
@@ -11,16 +12,22 @@ export interface OutfitCardProps {
 
 export function OutfitCard({ outfit, onOpen, onToggleFavorite }: OutfitCardProps) {
   return (
-    <div className="dw-fade-in relative">
+    <div
+      className="dw-fade-in dw-tape relative rounded-md bg-surface-elevated p-2 pt-4 shadow-ambient"
+      style={{ rotate: `${tiltDegrees(outfit.id)}deg` }}
+    >
       <button
         type="button"
         onClick={onOpen}
         aria-label={outfit.name ?? "Untitled outfit"}
-        className="block w-full rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="dw-focus block w-full rounded-sm"
       >
         <OutfitPreview items={outfit.items} />
-        <span className="mt-2 block truncate text-left text-small text-text-primary">
+        <span className="mt-2 block truncate text-left font-display text-h2 italic text-text-primary">
           {outfit.name ?? "Untitled outfit"}
+        </span>
+        <span className="mb-1 block text-left font-mono text-caption uppercase tracking-wider text-text-secondary">
+          {outfit.wearCount > 0 ? `Worn ×${outfit.wearCount}` : "New fit"}
         </span>
       </button>
       <button
@@ -28,7 +35,7 @@ export function OutfitCard({ outfit, onOpen, onToggleFavorite }: OutfitCardProps
         onClick={onToggleFavorite}
         aria-pressed={outfit.isFavorite}
         aria-label={outfit.isFavorite ? "Remove from favourites" : "Add to favourites"}
-        className={`absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-surface/80 backdrop-blur-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+        className={`dw-focus absolute right-3 top-5 flex h-8 w-8 items-center justify-center rounded-full border border-border-ink bg-surface/80 backdrop-blur-sm after:absolute after:-inset-1.5 after:content-[''] ${
           outfit.isFavorite ? "text-accent" : "text-text-secondary"
         }`}
       >
