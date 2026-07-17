@@ -6,6 +6,8 @@ export const metadata: Metadata = {
   title: "Digital Wardrobe",
   description: "Your wardrobe in your pocket.",
   manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "Wardrobe", statusBarStyle: "default" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {

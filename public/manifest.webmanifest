@@ -2,9 +2,15 @@
   "name": "Digital Wardrobe",
   "short_name": "Wardrobe",
   "description": "Your wardrobe, in your pocket.",
-  "start_url": "/",
+  "id": "/",
+  "scope": "/",
+  "start_url": "/wardrobe",
   "display": "standalone",
   "background_color": "#f4f4f2",
   "theme_color": "#f4f4f2",
-  "icons": []
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }

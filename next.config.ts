@@ -1,9 +1,25 @@
 import type { NextConfig } from "next";
 import withSerwistInit from "@serwist/next";
+import { execSync } from "node:child_process";
 
 const API_URL = process.env.API_URL ?? "http://localhost:4000";
 
+// Build identity (M6): git short sha, overridable via env for deploy
+// platforms that build outside a git checkout. Read through
+// lib/app-version.ts, never directly.
+function buildVersion(): string {
+  if (process.env.NEXT_PUBLIC_APP_VERSION) return process.env.NEXT_PUBLIC_APP_VERSION;
+  try {
+    return execSync("git rev-parse --short HEAD", { stdio: ["ignore", "pipe", "ignore"] })
+      .toString()
+      .trim();
+  } catch {
+    return "dev";
+  }
+}
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_APP_VERSION: buildVersion() },
   async rewrites() {
     return [
       {
