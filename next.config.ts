@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import withSerwistInit from "@serwist/next";
+import { withSentryConfig } from "@sentry/nextjs";
 import { execSync } from "node:child_process";
 
 const API_URL = process.env.API_URL ?? "http://localhost:4000";
@@ -43,4 +44,15 @@ const withSerwist = withSerwistInit({
   disable: process.env.NODE_ENV === "development",
 });
 
-export default withSerwist(nextConfig);
+const composed = withSerwist(nextConfig);
+
+// Sentry source-map upload activates only when the owner supplies
+// SENTRY_AUTH_TOKEN (plus SENTRY_ORG/SENTRY_PROJECT); until then the build
+// pipeline is untouched (M6 spec §7: ready but inactive).
+export default process.env.SENTRY_AUTH_TOKEN
+  ? withSentryConfig(composed, {
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT,
+      silent: true,
+    })
+  : composed;
