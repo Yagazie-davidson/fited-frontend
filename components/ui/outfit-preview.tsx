@@ -8,6 +8,11 @@ import { dominantBlurDataUrl } from "./grid-tile";
 // percentage) and transformed to its own centre, then scaled/rotated. Items are
 // assumed to arrive bottom-to-top (zIndex asc, the API's order) but we set
 // zIndex explicitly so any order renders correctly.
+//
+// No card backing (owner direction 2026-07-17, same as the wardrobe tiles):
+// the outfit renders straight onto whatever surface hosts it. overflow-hidden
+// stays — placements allow modest off-canvas overflow, which must not bleed
+// into neighbouring grid cells.
 
 export interface OutfitPreviewProps {
   items: OutfitItem[];
@@ -17,7 +22,7 @@ export interface OutfitPreviewProps {
 export function OutfitPreview({ items, className }: OutfitPreviewProps) {
   return (
     <div
-      className={`relative overflow-hidden rounded-md bg-surface-canvas shadow-ambient ${className ?? ""}`}
+      className={`relative overflow-hidden ${className ?? ""}`}
       style={{ aspectRatio: `${CANVAS_ASPECT.width} / ${CANVAS_ASPECT.height}` }}
     >
       {items.map((placed) => {

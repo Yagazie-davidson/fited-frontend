@@ -85,11 +85,15 @@ describe("OutfitPreview", () => {
     expect(fallback.container.querySelector("img")!.className).not.toContain("drop-shadow-cutout");
   });
 
-  test("the preview surface is paper-white with an ambient shadow", () => {
+  // Owner direction 2026-07-17 (same as the wardrobe tiles): no card backing —
+  // the outfit renders straight onto whatever surface hosts it (gallery grid,
+  // detail sheet), with no paper-white panel, float shadow, or rounded clip.
+  test("the preview has no card backing", () => {
     const { container } = render(<OutfitPreview items={[placed("a")]} />);
     const surface = container.firstElementChild as HTMLElement;
-    expect(surface.className).toContain("bg-surface-canvas");
-    expect(surface.className).toContain("shadow-ambient");
+    expect(surface.className).not.toContain("bg-surface-canvas");
+    expect(surface.className).not.toContain("shadow-ambient");
+    expect(surface.className).not.toContain("rounded");
   });
 
   // Items still PROCESSING (or FAILED) have no renderable image yet.

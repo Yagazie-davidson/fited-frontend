@@ -88,6 +88,20 @@ describe("GridTile", () => {
     expect(tileButton(container).style.backgroundColor).not.toBe("");
   });
 
+  // Owner direction 2026-07-17: no card UI — the garment sits straight on the
+  // gallery-white app surface. The tile root must not paint an elevated
+  // background or hairline border, and the caption strip loses its rule.
+  test("the tile has no card chrome", () => {
+    const { container } = render(
+      <GridTile item={item()} label="White shirt" caption="Shirts" onOpen={vi.fn()} />,
+    );
+
+    const root = container.firstElementChild!;
+    expect(root.className).not.toContain("bg-surface-elevated");
+    expect(root.className).not.toContain("border");
+    expect(container.querySelector(".border-t")).toBeNull();
+  });
+
   // Archive caption strip (restyle spec §3.2): deterministic display-only
   // item number plus the category name when provided.
   test("shows the archive number and category caption", () => {

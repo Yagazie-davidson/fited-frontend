@@ -11,7 +11,9 @@ export interface OutfitCardProps {
 
 export function OutfitCard({ outfit, onOpen, onToggleFavorite }: OutfitCardProps) {
   return (
-    <div className="dw-fade-in relative overflow-hidden rounded-sm border border-border-hairline bg-surface-elevated">
+    // No card chrome (owner direction 2026-07-17): the outfit sits directly on
+    // the gallery-white app surface; only the preview and the meta row.
+    <div className="dw-fade-in relative">
       <button
         type="button"
         onClick={onOpen}
@@ -19,7 +21,7 @@ export function OutfitCard({ outfit, onOpen, onToggleFavorite }: OutfitCardProps
         className="dw-focus block w-full"
       >
         <OutfitPreview items={outfit.items} />
-        <span className="flex items-baseline justify-between gap-2 border-t border-border-hairline px-2.5 py-1.5">
+        <span className="flex items-baseline justify-between gap-2 pt-1.5">
           <span className="truncate text-small font-medium text-text-primary">
             {outfit.name ?? "Untitled outfit"}
           </span>

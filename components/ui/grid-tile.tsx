@@ -52,7 +52,9 @@ export function GridTile({
   const isFailed = item.status === "FAILED";
 
   return (
-    <div className="dw-fade-in overflow-hidden rounded-sm border border-border-hairline bg-surface-elevated">
+    // No card chrome (owner direction 2026-07-17): the garment sits directly on
+    // the gallery-white app surface; only the image area and mono data row.
+    <div className="dw-fade-in">
       <div className="relative aspect-[3/4] overflow-hidden">
       <button
         type="button"
@@ -138,7 +140,7 @@ export function GridTile({
       )}
       </div>
 
-      <div className="flex items-baseline justify-between gap-2 border-t border-border-hairline px-2.5 py-1.5">
+      <div className="flex items-baseline justify-between gap-2 pt-1.5">
         <span className="font-mono text-[11px] uppercase text-text-primary">
           No. {itemNo(item.id)}
         </span>
