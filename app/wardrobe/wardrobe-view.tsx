@@ -302,7 +302,12 @@ export function WardrobeView() {
         </>
       )}
 
-      <ItemSheet itemId={selectedId} onClose={() => setSelectedId(null)} onDeleted={handleDeleted} />
+      <ItemSheet
+        itemId={selectedId}
+        onClose={() => setSelectedId(null)}
+        onDeleted={handleDeleted}
+        onSelectItem={setSelectedId}
+      />
 
       {deletedItem && (
         <Toast

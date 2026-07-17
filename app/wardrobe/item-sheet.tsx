@@ -16,6 +16,7 @@ import {
   type UpdateItemInput,
 } from "@/lib/wardrobe-types";
 import { useItem, useMarkWorn, useReprocessItem, useToggleFavorite, useUpdateItem } from "./queries";
+import { CompatibleRail } from "./compatible-rail";
 
 interface ColorRow {
   hex: string;
@@ -64,10 +65,13 @@ export function ItemSheet({
   itemId,
   onClose,
   onDeleted,
+  onSelectItem,
 }: {
   itemId: string | null;
   onClose: () => void;
   onDeleted: (item: ClothingItem) => void;
+  /** M5 rail: swap the open sheet to another item (tap on a "Goes well with" tile). */
+  onSelectItem: (id: string) => void;
 }) {
   const { data: item, isLoading } = useItem(itemId);
 
@@ -76,7 +80,7 @@ export function ItemSheet({
       {isLoading || !item ? (
         <p className="py-10 text-center text-small text-text-secondary">Loading…</p>
       ) : (
-        <ItemEditor key={item.id} item={item} onClose={onClose} onDeleted={onDeleted} />
+        <ItemEditor key={item.id} item={item} onClose={onClose} onDeleted={onDeleted} onSelectItem={onSelectItem} />
       )}
     </Sheet>
   );
@@ -86,10 +90,12 @@ function ItemEditor({
   item,
   onClose,
   onDeleted,
+  onSelectItem,
 }: {
   item: ClothingItem;
   onClose: () => void;
   onDeleted: (item: ClothingItem) => void;
+  onSelectItem: (id: string) => void;
 }) {
   const update = useUpdateItem(item.id);
   const reprocess = useReprocessItem(item.id);
@@ -396,6 +402,8 @@ function ItemEditor({
           Delete item
         </button>
       </div>
+
+      {item.status === "READY" && <CompatibleRail itemId={item.id} onSelectItem={onSelectItem} />}
     </div>
   );
 }
