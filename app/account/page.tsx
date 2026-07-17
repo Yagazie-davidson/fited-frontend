@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/session";
@@ -23,23 +22,9 @@ export default async function AccountPage() {
 
   return (
     <main className="flex min-h-full flex-1 flex-col items-center justify-center gap-16 px-6 pt-24 pb-32 md:px-12">
-      <div className="flex max-w-md flex-col items-center gap-4 text-center">
-        <h1 className="text-h1 font-semibold uppercase tracking-tight text-text-primary">Your account</h1>
-        <div className="flex flex-wrap items-center justify-center gap-3">
-          <Link
-            href="/wardrobe"
-            className="dw-focus rounded-sm bg-accent px-6 py-3 text-caption font-medium uppercase tracking-wide text-white"
-          >
-            Wardrobe
-          </Link>
-          <Link
-            href="/outfits"
-            className="dw-focus rounded-sm border border-text-primary px-6 py-3 text-caption font-medium uppercase tracking-wide text-text-primary"
-          >
-            Outfits
-          </Link>
-        </div>
-      </div>
+      {/* The bottom tab bar owns cross-surface navigation now (M6); this
+          page is purely the Settings surface. */}
+      <h1 className="text-h1 font-semibold uppercase tracking-tight text-text-primary">Settings</h1>
       <AccountShell user={user} />
     </main>
   );

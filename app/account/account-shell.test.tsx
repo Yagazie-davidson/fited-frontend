@@ -10,7 +10,10 @@ vi.mock("@/lib/api-client", () => ({
   signOut: vi.fn(),
   signOutAll: vi.fn(),
   deleteAccount: vi.fn(),
+  updateProfile: vi.fn(),
 }));
+
+vi.mock("@/lib/app-version", () => ({ APP_VERSION: "test-ver" }));
 
 vi.mock("@/lib/purge-local-data", () => ({
   purgeLocalData: vi.fn().mockResolvedValue(undefined),
@@ -21,7 +24,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
 }));
 
-const user = {
+const user: import("@/lib/session").ApiSessionUser = {
   id: "1",
   email: "person@example.com",
   emailVerified: true,
@@ -176,5 +179,66 @@ describe("AccountShell", () => {
 
     await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
     expect(purgeLocalData).not.toHaveBeenCalled();
+  });
+
+  test("renders the settings sections", () => {
+    renderShell();
+
+    for (const heading of ["Profile", "Sign-in methods", "Sessions", "App"]) {
+      expect(screen.getByRole("heading", { name: new RegExp(`^${heading}$`, "i") })).toBeInTheDocument();
+    }
+  });
+
+  test("always lists magic-link email; Google only when linked", () => {
+    const { unmount } = renderShell();
+    expect(screen.getByText(/email — magic link/i)).toBeInTheDocument();
+    expect(screen.queryByText(/google — connected/i)).not.toBeInTheDocument();
+    unmount();
+
+    renderShell({ authMethods: ["EMAIL", "GOOGLE"] });
+    expect(screen.getByText(/google — connected/i)).toBeInTheDocument();
+  });
+
+  test("edits the display name inline via PATCH /v1/me", async () => {
+    vi.mocked(apiClient.updateProfile).mockResolvedValue({
+      ok: true,
+      data: {
+        user: { ...user, displayName: "New Name", authMethods: ["EMAIL"] },
+      },
+    });
+    const u = userEvent.setup();
+
+    renderShell();
+    await u.click(screen.getByRole("button", { name: /^edit$/i }));
+
+    const input = screen.getByLabelText(/display name/i);
+    await u.clear(input);
+    await u.type(input, "New Name");
+    await u.click(screen.getByRole("button", { name: /^save$/i }));
+
+    expect(apiClient.updateProfile).toHaveBeenCalledWith("New Name");
+    await waitFor(() => expect(screen.getByText("New Name")).toBeInTheDocument());
+    expect(screen.queryByLabelText(/display name/i)).not.toBeInTheDocument();
+  });
+
+  test("a failed profile save shows the inline error", async () => {
+    vi.mocked(apiClient.updateProfile).mockResolvedValue({
+      ok: false,
+      code: "VALIDATION",
+      message: "Invalid profile payload.",
+    });
+    const u = userEvent.setup();
+
+    renderShell();
+    await u.click(screen.getByRole("button", { name: /^edit$/i }));
+    await u.type(screen.getByLabelText(/display name/i), "!");
+    await u.click(screen.getByRole("button", { name: /^save$/i }));
+
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/invalid profile/i));
+  });
+
+  test("shows the app version", () => {
+    renderShell();
+    expect(screen.getByText(/version test-ver/i)).toBeInTheDocument();
   });
 });

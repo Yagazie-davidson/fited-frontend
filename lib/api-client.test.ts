@@ -6,6 +6,7 @@ import {
   requestMagicLink,
   signOut,
   signOutAll,
+  updateProfile,
 } from "./api-client";
 
 function jsonResponse(body: unknown, status: number): Response {
@@ -76,6 +77,44 @@ describe("requestMagicLink", () => {
       expect(result.code).toBe("NETWORK_ERROR");
       expect(result.message).toBe("You're offline. This needs a connection.");
     }
+  });
+});
+
+describe("updateProfile", () => {
+  test("PATCHes /api/v1/me with the display name and returns the user", async () => {
+    const user = {
+      id: "1",
+      email: "a@b.c",
+      emailVerified: true,
+      displayName: "Dee",
+      avatarUrl: null,
+      authMethods: ["EMAIL"],
+    };
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ user }, 200));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await updateProfile("Dee");
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/v1/me",
+      expect.objectContaining({
+        method: "PATCH",
+        body: JSON.stringify({ displayName: "Dee" }),
+      }),
+    );
+    expect(result).toEqual({ ok: true, data: { user } });
+  });
+
+  test("sends null to clear the display name", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ user: {} }, 200));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await updateProfile(null);
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/v1/me",
+      expect.objectContaining({ body: JSON.stringify({ displayName: null }) }),
+    );
   });
 });
 

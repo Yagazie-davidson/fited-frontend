@@ -96,3 +96,9 @@ export function signOutAll(): Promise<ApiResult<undefined>> {
 export function deleteAccount(): Promise<ApiResult<undefined>> {
   return apiRequestVoid("/api/v1/me", { method: "DELETE" });
 }
+
+// M6 settings: displayName 1–80 chars server-side; null clears it. Response
+// mirrors GET /v1/me (including authMethods).
+export function updateProfile(displayName: string | null): Promise<ApiResult<{ user: ApiSessionUser }>> {
+  return apiRequest("/api/v1/me", { method: "PATCH", body: { displayName } });
+}

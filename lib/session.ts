@@ -10,6 +10,10 @@ export interface ApiSessionUser {
   emailVerified: boolean;
   displayName: string | null;
   avatarUrl: string | null;
+  // M6: sign-in methods for the Settings screen ("EMAIL" always, "GOOGLE"
+  // when linked). Optional — older fixtures and the OAuth callback payload
+  // may omit it.
+  authMethods?: string[];
 }
 
 // `proxy.ts` (task 11's route guard) only checks cookie *presence* — Next's
