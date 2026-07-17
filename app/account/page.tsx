@@ -22,7 +22,7 @@ export default async function AccountPage() {
   }
 
   return (
-    <main className="flex min-h-full flex-1 flex-col items-center justify-center gap-16 px-6 py-24 md:px-12">
+    <main className="flex min-h-full flex-1 flex-col items-center justify-center gap-16 px-6 pt-24 pb-32 md:px-12">
       <div className="flex max-w-md flex-col items-center gap-4 text-center">
         <h1 className="text-h1 font-semibold uppercase tracking-tight text-text-primary">Your account</h1>
         <div className="flex flex-wrap items-center justify-center gap-3">

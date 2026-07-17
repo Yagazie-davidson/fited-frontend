@@ -205,7 +205,7 @@ export function WardrobeView() {
   const addControl = cats.length > 0 ? <AddItem categories={cats} onCommit={handleCommit} /> : null;
 
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10 md:px-8">
+    <main className="mx-auto w-full max-w-5xl flex-1 px-5 pt-10 pb-28 md:px-8">
       <div className="mb-6 flex items-center justify-between gap-4">
         <h1 className="text-h1 font-semibold uppercase tracking-tight text-text-primary">Wardrobe</h1>
         {!wardrobeEmpty && addControl}
