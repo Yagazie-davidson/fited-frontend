@@ -3,6 +3,7 @@ import type { Outfit, OutfitPlacementInput } from "@/lib/outfit-types";
 import type { LayerSlot } from "@/lib/wardrobe-types";
 import { clampPos, clampScale, normalizeRotation } from "@/lib/outfit-geometry";
 import { arrangeFlatLay } from "@/lib/outfit-layout";
+import { OUTFIT_DRAFT_KEY } from "@/lib/storage-keys";
 
 // Transient builder state. Only `placements` is history-tracked (undo/redo is
 // for layout edits); selection and name are not. The whole draft (outfitId +
@@ -24,7 +25,7 @@ export interface BuilderDraft {
 }
 
 export const MAX_HISTORY = 50;
-export const DRAFT_KEY = "dw:outfit-draft:v1";
+export const DRAFT_KEY = OUTFIT_DRAFT_KEY;
 
 /** Lowest free zIndex (max existing + 1, or 0 on an empty canvas). */
 export function nextZIndex(placements: Placement[]): number {

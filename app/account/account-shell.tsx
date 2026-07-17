@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { deleteAccount, signOut, signOutAll } from "@/lib/api-client";
+import { purgeLocalData } from "@/lib/purge-local-data";
 import type { ApiSessionUser } from "@/lib/session";
 
 const DELETE_CONFIRMATION_PHRASE = "delete my account";
@@ -15,9 +17,12 @@ type ViewState =
 
 export function AccountShell({ user }: { user: ApiSessionUser }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [state, setState] = useState<ViewState>({ view: "idle" });
   const [confirmText, setConfirmText] = useState("");
 
+  // Purge only after the server confirms: a failed sign-out leaves the
+  // session (and thus the local caches) intact. See lib/purge-local-data.ts.
   async function handleSignOut() {
     setState({ view: "busy" });
     const result = await signOut();
@@ -25,6 +30,7 @@ export function AccountShell({ user }: { user: ApiSessionUser }) {
       setState({ view: "error", message: result.message });
       return;
     }
+    await purgeLocalData(queryClient);
     router.push("/signin");
   }
 
@@ -35,6 +41,7 @@ export function AccountShell({ user }: { user: ApiSessionUser }) {
       setState({ view: "error", message: result.message });
       return;
     }
+    await purgeLocalData(queryClient);
     router.push("/signin");
   }
 
@@ -45,6 +52,7 @@ export function AccountShell({ user }: { user: ApiSessionUser }) {
       setState({ view: "error", message: result.message });
       return;
     }
+    await purgeLocalData(queryClient);
     router.push("/signin");
   }
 

@@ -1,13 +1,19 @@
 import { describe, expect, test, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AccountShell } from "./account-shell";
 import * as apiClient from "@/lib/api-client";
+import { purgeLocalData } from "@/lib/purge-local-data";
 
 vi.mock("@/lib/api-client", () => ({
   signOut: vi.fn(),
   signOutAll: vi.fn(),
   deleteAccount: vi.fn(),
+}));
+
+vi.mock("@/lib/purge-local-data", () => ({
+  purgeLocalData: vi.fn().mockResolvedValue(undefined),
 }));
 
 const push = vi.fn();
@@ -23,9 +29,19 @@ const user = {
   avatarUrl: null,
 };
 
+// AccountShell reads the query client (purge-on-sign-out, M6), so every
+// render needs a provider around it.
+function renderShell(overrides: Partial<typeof user> = {}) {
+  return render(
+    <QueryClientProvider client={new QueryClient()}>
+      <AccountShell user={{ ...user, ...overrides }} />
+    </QueryClientProvider>,
+  );
+}
+
 describe("AccountShell", () => {
   test("shows the signed-in user's email", () => {
-    render(<AccountShell user={user} />);
+    renderShell();
 
     expect(screen.getByText("person@example.com")).toBeInTheDocument();
   });
@@ -34,7 +50,7 @@ describe("AccountShell", () => {
     vi.mocked(apiClient.signOut).mockResolvedValue({ ok: true, data: undefined });
     const u = userEvent.setup();
 
-    render(<AccountShell user={user} />);
+    renderShell();
     await u.click(screen.getByRole("button", { name: /^sign out$/i }));
 
     expect(apiClient.signOut).toHaveBeenCalled();
@@ -45,7 +61,7 @@ describe("AccountShell", () => {
     vi.mocked(apiClient.signOutAll).mockResolvedValue({ ok: true, data: undefined });
     const u = userEvent.setup();
 
-    render(<AccountShell user={user} />);
+    renderShell();
     await u.click(screen.getByRole("button", { name: /sign out everywhere/i }));
 
     expect(apiClient.signOutAll).toHaveBeenCalled();
@@ -60,7 +76,7 @@ describe("AccountShell", () => {
     });
     const u = userEvent.setup();
 
-    render(<AccountShell user={user} />);
+    renderShell();
     await u.click(screen.getByRole("button", { name: /^sign out$/i }));
 
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/something went wrong/i));
@@ -69,7 +85,7 @@ describe("AccountShell", () => {
 
   test("delete account requires typing a confirmation phrase before it's enabled", async () => {
     const u = userEvent.setup();
-    render(<AccountShell user={user} />);
+    renderShell();
 
     await u.click(screen.getByRole("button", { name: /delete account/i }));
 
@@ -82,7 +98,7 @@ describe("AccountShell", () => {
 
   test("an incorrect confirmation phrase keeps the delete button disabled", async () => {
     const u = userEvent.setup();
-    render(<AccountShell user={user} />);
+    renderShell();
 
     await u.click(screen.getByRole("button", { name: /delete account/i }));
     await u.type(screen.getByLabelText(/type/i), "delete my accnt");
@@ -95,7 +111,7 @@ describe("AccountShell", () => {
     vi.mocked(apiClient.deleteAccount).mockResolvedValue({ ok: true, data: undefined });
     const u = userEvent.setup();
 
-    render(<AccountShell user={user} />);
+    renderShell();
     await u.click(screen.getByRole("button", { name: /delete account/i }));
     await u.type(screen.getByLabelText(/type/i), "delete my account");
     await u.click(screen.getByRole("button", { name: /permanently delete/i }));
@@ -106,12 +122,59 @@ describe("AccountShell", () => {
 
   test("cancel returns to the normal view without deleting", async () => {
     const u = userEvent.setup();
-    render(<AccountShell user={user} />);
+    renderShell();
 
     await u.click(screen.getByRole("button", { name: /delete account/i }));
     await u.click(screen.getByRole("button", { name: /cancel/i }));
 
     expect(screen.queryByLabelText(/type/i)).not.toBeInTheDocument();
     expect(apiClient.deleteAccount).not.toHaveBeenCalled();
+  });
+
+  test("successful sign-out purges local data", async () => {
+    vi.mocked(apiClient.signOut).mockResolvedValue({ ok: true, data: undefined });
+    const u = userEvent.setup();
+
+    renderShell();
+    await u.click(screen.getByRole("button", { name: /^sign out$/i }));
+
+    await waitFor(() => expect(purgeLocalData).toHaveBeenCalledTimes(1));
+  });
+
+  test("successful sign-out-everywhere purges local data", async () => {
+    vi.mocked(apiClient.signOutAll).mockResolvedValue({ ok: true, data: undefined });
+    const u = userEvent.setup();
+
+    renderShell();
+    await u.click(screen.getByRole("button", { name: /sign out everywhere/i }));
+
+    await waitFor(() => expect(purgeLocalData).toHaveBeenCalledTimes(1));
+  });
+
+  test("successful account deletion purges local data", async () => {
+    vi.mocked(apiClient.deleteAccount).mockResolvedValue({ ok: true, data: undefined });
+    const u = userEvent.setup();
+
+    renderShell();
+    await u.click(screen.getByRole("button", { name: /delete account/i }));
+    await u.type(screen.getByLabelText(/type/i), "delete my account");
+    await u.click(screen.getByRole("button", { name: /permanently delete/i }));
+
+    await waitFor(() => expect(purgeLocalData).toHaveBeenCalledTimes(1));
+  });
+
+  test("failed sign-out does not purge local data", async () => {
+    vi.mocked(apiClient.signOut).mockResolvedValue({
+      ok: false,
+      code: "INTERNAL",
+      message: "Something went wrong. Try again.",
+    });
+    const u = userEvent.setup();
+
+    renderShell();
+    await u.click(screen.getByRole("button", { name: /^sign out$/i }));
+
+    await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
+    expect(purgeLocalData).not.toHaveBeenCalled();
   });
 });
