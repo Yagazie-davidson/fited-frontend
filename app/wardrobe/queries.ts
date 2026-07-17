@@ -20,6 +20,7 @@ import {
   setItemFavorite,
   updateItem,
 } from "@/lib/wardrobe-api";
+import { fetchCompatibleItems } from "@/lib/recommendations-api";
 import type { ApiResult } from "@/lib/api-client";
 import type {
   Category,
@@ -67,6 +68,7 @@ export const wardrobeKeys = {
   lists: ["items", "list"] as const,
   list: (filters: ItemFilters) => ["items", "list", normalizeFilters(filters)] as const,
   item: (id: string) => ["items", "detail", id] as const,
+  compatible: (id: string) => ["items", "detail", id, "compatible"] as const,
 };
 
 // Spec §1.5: poll the list every 2s while any item is still PROCESSING (its
@@ -125,6 +127,16 @@ export function useItem(id: string | null) {
     queryKey: id ? wardrobeKeys.item(id) : wardrobeKeys.item("none"),
     queryFn: async () => unwrap(await fetchItem(id!)),
     enabled: id !== null,
+  });
+}
+
+/** "Goes well with" rail (M5). Enabled only while a READY item's sheet is open — pass null otherwise. */
+export function useCompatible(itemId: string | null) {
+  return useQuery({
+    queryKey: itemId ? wardrobeKeys.compatible(itemId) : wardrobeKeys.compatible("none"),
+    queryFn: async () => unwrap(await fetchCompatibleItems(itemId!)),
+    enabled: itemId !== null,
+    staleTime: 60_000,
   });
 }
 

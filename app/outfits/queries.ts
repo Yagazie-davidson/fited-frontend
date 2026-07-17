@@ -18,6 +18,7 @@ import {
   restoreOutfit,
   updateOutfit,
 } from "@/lib/outfits-api";
+import { dismissSuggestion, fetchOutfitSuggestions } from "@/lib/recommendations-api";
 import type { ApiResult } from "@/lib/api-client";
 import type {
   CreateOutfitInput,
@@ -26,6 +27,8 @@ import type {
   OutfitFilters,
   UpdateOutfitInput,
 } from "@/lib/outfit-types";
+import type { OutfitSuggestion } from "@/lib/recommendation-types";
+import type { QueryClient } from "@tanstack/react-query";
 
 /** Canonical cache identity for an outfit-list filter state. */
 export function normalizeOutfitFilters(filters: OutfitFilters): OutfitFilters {
@@ -40,7 +43,13 @@ export const outfitKeys = {
   lists: ["outfits", "list"] as const,
   list: (filters: OutfitFilters) => ["outfits", "list", normalizeOutfitFilters(filters)] as const,
   detail: (id: string) => ["outfits", "detail", id] as const,
+  suggestions: (day: string) => ["outfits", "suggestions", day] as const,
 };
+
+/** Suggestions are daily: keying by UTC day makes a new day naturally refetch (M5 spec §5). */
+export function utcDay(): string {
+  return new Date().toISOString().slice(0, 10);
+}
 
 export function flattenOutfits(data: InfiniteData<ListOutfitsResult> | undefined): Outfit[] {
   return data?.pages.flatMap((page) => page.outfits) ?? [];
@@ -174,6 +183,49 @@ export function useToggleOutfitFavorite(): UseMutationResult<
       if (context.detailSnapshot) queryClient.setQueryData(outfitKeys.detail(id), context.detailSnapshot);
     },
     onSettled: () => void queryClient.invalidateQueries({ queryKey: outfitKeys.all }),
+  });
+}
+
+/**
+ * Daily "For you" suggestions. staleTime Infinity within the day (the server's
+ * daily seed makes refetches return the same answer anyway); outfit mutations
+ * invalidate `outfitKeys.all`, which refetches this too — the server then
+ * excludes freshly-saved item-sets by hash.
+ */
+export function useSuggestions() {
+  return useQuery({
+    queryKey: outfitKeys.suggestions(utcDay()),
+    queryFn: async () => unwrap(await fetchOutfitSuggestions()),
+    staleTime: Infinity,
+  });
+}
+
+export function removeSuggestionFromCache(queryClient: QueryClient, hash: string): void {
+  queryClient.setQueryData<OutfitSuggestion[]>(outfitKeys.suggestions(utcDay()), (current) =>
+    current?.filter((s) => s.hash !== hash),
+  );
+}
+
+interface DismissContext {
+  snapshot: OutfitSuggestion[] | undefined;
+}
+
+/** Optimistic dismiss: drop the card immediately, restore the snapshot on error. */
+export function useDismissSuggestion(): UseMutationResult<void, Error, string, DismissContext> {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (hash: string) => unwrap(await dismissSuggestion(hash)),
+    onMutate: async (hash) => {
+      await queryClient.cancelQueries({ queryKey: outfitKeys.suggestions(utcDay()) });
+      const snapshot = queryClient.getQueryData<OutfitSuggestion[]>(outfitKeys.suggestions(utcDay()));
+      removeSuggestionFromCache(queryClient, hash);
+      return { snapshot };
+    },
+    onError: (_err, _hash, context) => {
+      if (context?.snapshot) {
+        queryClient.setQueryData(outfitKeys.suggestions(utcDay()), context.snapshot);
+      }
+    },
   });
 }
 
