@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SignInForm } from "./signin-form";
 import * as apiClient from "@/lib/api-client";
+import { expectNoAxeViolations } from "@/lib/test/axe";
 
 vi.mock("@/lib/api-client", () => ({
   requestMagicLink: vi.fn(),
@@ -92,5 +93,14 @@ describe("SignInForm", () => {
 
     expect(screen.getByRole("button", { name: /sending/i })).toBeDisabled();
     resolveRequest({ ok: true, data: undefined });
+  });
+});
+
+describe("accessibility", () => {
+  test("has no axe violations", async () => {
+    const { container } = render(
+      <SignInForm googleHref="http://localhost:4000/v1/auth/google" initialErrorMessage={null} />,
+    );
+    await expectNoAxeViolations(container);
   });
 });

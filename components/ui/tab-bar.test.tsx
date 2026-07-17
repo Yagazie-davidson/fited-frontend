@@ -7,6 +7,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { TabBar, isSignedInRoute, isTabBarRoute } from "./tab-bar";
+import { expectNoAxeViolations } from "@/lib/test/axe";
 
 describe("isSignedInRoute", () => {
   test.each(["/wardrobe", "/outfits", "/account", "/outfits/builder", "/wardrobe/anything"])(
@@ -62,5 +63,13 @@ describe("TabBar", () => {
     mockPathname = "/signin";
     const { container } = render(<TabBar />);
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe("accessibility", () => {
+  test("has no axe violations", async () => {
+    mockPathname = "/wardrobe";
+    const { container } = render(<TabBar />);
+    await expectNoAxeViolations(container);
   });
 });

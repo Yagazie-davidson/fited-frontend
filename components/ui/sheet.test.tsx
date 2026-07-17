@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { describe, expect, test, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -61,3 +62,35 @@ describe("Sheet", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
+
+// M6 a11y pass: focus must return to whatever opened the sheet when it
+// closes, or keyboard users are dumped at the top of the document.
+function OpenerHarness() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Open sheet
+      </button>
+      <Sheet open={open} onClose={() => setOpen(false)} title="Details">
+        <p>Body content</p>
+      </Sheet>
+    </>
+  );
+}
+
+describe("Sheet focus management", () => {
+  test("focus moves into the dialog on open and returns to the opener on close", async () => {
+    const u = userEvent.setup();
+    render(<OpenerHarness />);
+
+    const opener = screen.getByRole("button", { name: /open sheet/i });
+    await u.click(opener);
+    expect(screen.getByRole("dialog")).toHaveFocus();
+
+    await u.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(opener).toHaveFocus();
+  });
+});
+

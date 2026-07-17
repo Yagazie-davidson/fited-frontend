@@ -32,11 +32,19 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
   const titleId = useId();
 
   // Move focus into the sheet once, when it opens, so keyboard users land on
-  // the dialog. Keyed on `open` ALONE — depending on `onClose` (a fresh
-  // identity each render) would re-focus on every keystroke and steal focus
-  // from inputs inside the sheet.
+  // the dialog — and back to whatever opened it on close (M6 a11y pass), so
+  // they aren't dumped at the top of the document. Keyed on `open` ALONE —
+  // depending on `onClose` (a fresh identity each render) would re-focus on
+  // every keystroke and steal focus from inputs inside the sheet.
+  const openerRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    if (open) panelRef.current?.focus();
+    if (open) {
+      openerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      panelRef.current?.focus();
+      return;
+    }
+    openerRef.current?.focus();
+    openerRef.current = null;
   }, [open]);
 
   useEffect(() => {

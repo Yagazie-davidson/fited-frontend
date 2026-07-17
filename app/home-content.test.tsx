@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { HomeContent } from "./home-content";
+import { expectNoAxeViolations } from "@/lib/test/axe";
 
 describe("HomeContent", () => {
   test("shows a Sign in link pointing at /signin for anonymous visitors", () => {
@@ -21,5 +22,12 @@ describe("HomeContent", () => {
     expect(screen.getByRole("heading", { level: 1, name: /digital wardrobe/i })).toBeInTheDocument();
 
     vi.unstubAllGlobals();
+  });
+});
+
+describe("accessibility", () => {
+  test("has no axe violations", async () => {
+    const { container } = render(<HomeContent />);
+    await expectNoAxeViolations(container);
   });
 });

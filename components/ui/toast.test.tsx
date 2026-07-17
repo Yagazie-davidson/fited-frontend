@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Toast } from "./toast";
+import { expectNoAxeViolations } from "@/lib/test/axe";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -43,5 +44,14 @@ describe("Toast", () => {
       vi.advanceTimersByTime(10_000);
     });
     expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("accessibility", () => {
+  test("has no axe violations", async () => {
+    const { container } = render(
+      <Toast message="Item deleted" actionLabel="Undo" onAction={vi.fn()} onDismiss={vi.fn()} />,
+    );
+    await expectNoAxeViolations(container);
   });
 });

@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { OutfitsView } from "./outfits-view";
 import type { Outfit } from "@/lib/outfit-types";
+import { expectNoAxeViolations } from "@/lib/test/axe";
 
 // The For-you tab has its own test file (for-you.test.tsx); stub it here so
 // this view test doesn't need the suggestions/categories mocks.
@@ -85,5 +86,13 @@ describe("OutfitsView", () => {
     await userEvent.click(screen.getByRole("button", { name: "Saved" }));
     expect(screen.getByText("Friday")).toBeTruthy();
     expect(screen.queryByTestId("for-you")).toBeNull();
+  });
+});
+
+describe("accessibility", () => {
+  test("has no axe violations with outfits rendered", async () => {
+    state.data = { pages: [{ outfits: [outfit("o1", "Monday")], nextCursor: null }], pageParams: [undefined] };
+    const { container } = render(<OutfitsView />);
+    await expectNoAxeViolations(container);
   });
 });

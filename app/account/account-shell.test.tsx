@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AccountShell } from "./account-shell";
 import * as apiClient from "@/lib/api-client";
 import { purgeLocalData } from "@/lib/purge-local-data";
+import { expectNoAxeViolations } from "@/lib/test/axe";
 
 vi.mock("@/lib/api-client", () => ({
   signOut: vi.fn(),
@@ -240,5 +241,12 @@ describe("AccountShell", () => {
   test("shows the app version", () => {
     renderShell();
     expect(screen.getByText(/version test-ver/i)).toBeInTheDocument();
+  });
+});
+
+describe("accessibility", () => {
+  test("has no axe violations", async () => {
+    const { container } = renderShell();
+    await expectNoAxeViolations(container);
   });
 });

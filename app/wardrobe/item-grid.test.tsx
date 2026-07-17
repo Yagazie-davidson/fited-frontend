@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ItemGrid, type GridEntry } from "./item-grid";
 import type { Category, ClothingItem } from "@/lib/wardrobe-types";
+import { expectNoAxeViolations } from "@/lib/test/axe";
 
 // next/image needs the browser Image Optimization runtime; render a plain img.
 vi.mock("next/image", () => ({
@@ -153,5 +154,19 @@ describe("ItemGrid", () => {
     );
 
     expect(screen.queryByRole("button", { name: /favourites/i })).toBeNull();
+  });
+});
+
+describe("accessibility", () => {
+  test("has no axe violations", async () => {
+    const { container } = render(
+      <ItemGrid
+        entries={entriesOf(item("1", "c-shirts"))}
+        categories={[shirts]}
+        onOpen={vi.fn()}
+        onRetry={vi.fn()}
+      />,
+    );
+    await expectNoAxeViolations(container);
   });
 });

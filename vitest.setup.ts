@@ -1,6 +1,10 @@
 import "@testing-library/jest-dom/vitest";
-import { afterEach, vi } from "vitest";
+import { afterEach, expect, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
+import * as axeMatchers from "vitest-axe/matchers";
+
+// M6 a11y net: axe assertions available everywhere (helper in lib/test/axe.ts).
+expect.extend(axeMatchers);
 
 // jsdom ships no matchMedia; Framer Motion's useReducedMotion and any
 // prefers-* query needs it. Default to "no preference" (not reduced) so the
