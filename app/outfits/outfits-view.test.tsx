@@ -1,7 +1,14 @@
 import { describe, expect, test, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { OutfitsView } from "./outfits-view";
 import type { Outfit } from "@/lib/outfit-types";
+
+// The For-you tab has its own test file (for-you.test.tsx); stub it here so
+// this view test doesn't need the suggestions/categories mocks.
+vi.mock("./for-you", () => ({
+  ForYou: () => <div data-testid="for-you" />,
+}));
 
 // next/image needs the browser Image Optimization runtime; render a plain img.
 vi.mock("next/image", () => ({
@@ -56,5 +63,27 @@ describe("OutfitsView", () => {
     expect(screen.getByText("Sunday")).toBeTruthy();
     // Mono meta line: unworn outfits read "Unworn".
     expect(screen.getAllByText("Unworn")).toHaveLength(2);
+  });
+
+  test("the tab row switches between the saved grid and For you", async () => {
+    state.data = {
+      pages: [{ outfits: [outfit("a", "Friday")], nextCursor: null }],
+      pageParams: [undefined],
+    };
+    render(<OutfitsView />);
+
+    // Default: saved grid, no For-you content.
+    expect(screen.getByText("Friday")).toBeTruthy();
+    expect(screen.queryByTestId("for-you")).toBeNull();
+    expect(screen.getByRole("button", { name: "Saved" })).toHaveAttribute("aria-current", "page");
+
+    await userEvent.click(screen.getByRole("button", { name: "For you" }));
+    expect(screen.getByTestId("for-you")).toBeTruthy();
+    expect(screen.queryByText("Friday")).toBeNull();
+    expect(screen.getByRole("button", { name: "For you" })).toHaveAttribute("aria-current", "page");
+
+    await userEvent.click(screen.getByRole("button", { name: "Saved" }));
+    expect(screen.getByText("Friday")).toBeTruthy();
+    expect(screen.queryByTestId("for-you")).toBeNull();
   });
 });

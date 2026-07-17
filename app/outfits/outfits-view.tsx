@@ -6,12 +6,14 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { OutfitCard } from "./outfit-card";
 import { OutfitDetail } from "./outfit-detail";
+import { ForYou } from "./for-you";
 import { useOutfits, flattenOutfits, useToggleOutfitFavorite } from "./queries";
 
 export function OutfitsView() {
   const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useOutfits({});
   const toggleFavorite = useToggleOutfitFavorite();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [tab, setTab] = useState<"saved" | "foryou">("saved");
 
   const outfits = flattenOutfits(data);
   const empty = !isLoading && !isError && outfits.length === 0;
@@ -32,7 +34,27 @@ export function OutfitsView() {
         {!empty && buildCta}
       </div>
 
-      {isLoading && (
+      <div className="mb-6 flex gap-6 border-b border-border-hairline">
+        {(["saved", "foryou"] as const).map((key) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setTab(key)}
+            aria-current={tab === key ? "page" : undefined}
+            className={`dw-focus -mb-px border-b pb-2 font-mono text-caption uppercase tracking-wide ${
+              tab === key
+                ? "border-text-primary text-text-primary"
+                : "border-transparent text-text-secondary"
+            }`}
+          >
+            {key === "saved" ? "Saved" : "For you"}
+          </button>
+        ))}
+      </div>
+
+      {tab === "foryou" && <ForYou />}
+
+      {tab === "saved" && isLoading && (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} className="aspect-[3/4]" />
@@ -40,7 +62,7 @@ export function OutfitsView() {
         </div>
       )}
 
-      {isError && !isLoading && (
+      {tab === "saved" && isError && !isLoading && (
         <div className="flex flex-col items-center gap-4 py-24 text-center">
           <p className="text-small text-text-secondary">We couldn&rsquo;t load your outfits.</p>
           <button
@@ -53,7 +75,7 @@ export function OutfitsView() {
         </div>
       )}
 
-      {empty && (
+      {tab === "saved" && empty && (
         <EmptyState
           title="No outfits yet"
           description="Build your first look on the canvas — drag pieces together and save it."
@@ -61,7 +83,7 @@ export function OutfitsView() {
         />
       )}
 
-      {!isLoading && !isError && outfits.length > 0 && (
+      {tab === "saved" && !isLoading && !isError && outfits.length > 0 && (
         <>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
             {outfits.map((outfit) => (

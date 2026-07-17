@@ -13,12 +13,13 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { useItems, useCategories, flattenItems } from "@/app/wardrobe/queries";
+import { buildSlotMap } from "@/lib/slot-map";
 import { uuidv7 } from "@/lib/uuidv7";
 import { clampPos, pixelToCenter } from "@/lib/outfit-geometry";
 import { flatLaySlot, flatLayPlacement } from "@/lib/outfit-layout";
 import { Toast } from "@/components/ui/toast";
 import type { OutfitItemFacts } from "@/lib/outfit-types";
-import type { Category, ClothingItem, LayerSlot } from "@/lib/wardrobe-types";
+import type { ClothingItem, LayerSlot } from "@/lib/wardrobe-types";
 import { useCreateOutfit, useUpdateOutfit, useOutfit } from "../queries";
 import {
   useBuilderStore,
@@ -32,19 +33,6 @@ import { Tray, TrayThumbImage } from "./tray";
 
 export interface BuilderViewProps {
   editId: string | null;
-}
-
-/** itemId → layerSlot from the loaded wardrobe + categories; items whose
- * category is unknown are simply absent (the layout engine treats missing as
- * ACCESSORY). Pure so it's unit-testable. */
-export function buildSlotMap(items: ClothingItem[], categories: Category[] | undefined): Map<string, LayerSlot> {
-  const byCategory = new Map((categories ?? []).map((c) => [c.id, c.layerSlot]));
-  const map = new Map<string, LayerSlot>();
-  for (const item of items) {
-    const slot = byCategory.get(item.categoryId);
-    if (slot !== undefined) map.set(item.id, slot);
-  }
-  return map;
 }
 
 interface Rect {
