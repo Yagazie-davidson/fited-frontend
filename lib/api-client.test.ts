@@ -60,6 +60,21 @@ describe("requestMagicLink", () => {
     expect(result.ok).toBe(false);
     if (!result.ok) {
       expect(result.code).toBe("NETWORK_ERROR");
+      expect(result.message).toBe("Could not reach the server. Check your connection.");
+    }
+  });
+
+  test("network failures while the browser is offline get the offline message", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+    Object.defineProperty(window.navigator, "onLine", { configurable: true, value: false });
+
+    const result = await requestMagicLink("person@example.com");
+
+    Object.defineProperty(window.navigator, "onLine", { configurable: true, value: true });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.code).toBe("NETWORK_ERROR");
+      expect(result.message).toBe("You're offline. This needs a connection.");
     }
   });
 });

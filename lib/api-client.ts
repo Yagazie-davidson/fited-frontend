@@ -29,7 +29,16 @@ export async function apiRequest<T>(
         : {}),
     });
   } catch {
-    return { ok: false, code: "NETWORK_ERROR", message: "Could not reach the server. Check your connection." };
+    // Same code either way (no caller branches on it) — only the message
+    // distinguishes "the API is down" from "you have no connection" (M6).
+    const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+    return {
+      ok: false,
+      code: "NETWORK_ERROR",
+      message: offline
+        ? "You're offline. This needs a connection."
+        : "Could not reach the server. Check your connection.",
+    };
   }
 
   // Every current auth endpoint responds with a JSON body, including empty
