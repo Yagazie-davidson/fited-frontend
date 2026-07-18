@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { describe, expect, test, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Sheet } from "./sheet";
 
@@ -89,7 +89,9 @@ describe("Sheet focus management", () => {
     expect(screen.getByRole("dialog")).toHaveFocus();
 
     await u.keyboard("{Escape}");
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    // AnimatePresence plays the exit animation before unmounting — wait for
+    // the real removal instead of asserting mid-flight.
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(opener).toHaveFocus();
   });
 });
