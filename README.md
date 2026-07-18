@@ -27,10 +27,13 @@ calls `/api/healthz`, which `next.config.ts` rewrites to `fited-api`.
   `@testing-library/react` next to each client component, plus `vitest-axe`
   a11y smoke cases). No Playwright/E2E — see `docs/ENGINEERING_SPEC.md`'s M1
   task-11 implementation note.
-- `npm run lighthouse` — builds production and audits `/` + `/signin` on
-  emulated mobile against the M6 budgets (`lighthouserc.cjs`: Performance
-  ≥90, A11y ≥95, LCP <2.5s, CLS <0.1, script ≤200KB). Needs Chrome — set
-  `CHROME_PATH` if LHCI can't find it. CI runs the same job.
+- `npm run lighthouse` — builds production (SW-less, `LHCI_DISABLE_SW=1` —
+  precache warming isn't page script; deviation 96) and audits `/` +
+  `/signin` on port 3400 (a stray dev server on 3000 would be audited
+  instead) against the M6 budgets (`lighthouserc.cjs`: Performance ≥90,
+  A11y ≥95, LCP <2.5s, CLS <0.1, script ≤200KB, emulated mobile). Needs
+  Chrome — set `CHROME_PATH` if LHCI can't find it. CI runs the same job.
+  Rebuild normally afterwards if you want the SW back in `.next`.
 - `node scripts/generate-icons.mjs` — regenerates `public/icons/` from the
   inline SVG mark after a glyph tweak.
 
@@ -69,11 +72,13 @@ npx lhci collect --url=http://localhost:3000/wardrobe \
 
 ## Observability (M6)
 
-Errors-only Sentry, env-gated — everything is a silent noop until the owner
-supplies `NEXT_PUBLIC_SENTRY_DSN` (see `.env.local.example`; source-map
-upload additionally needs `SENTRY_AUTH_TOKEN`/`SENTRY_ORG`/`SENTRY_PROJECT`,
-wired conditionally in `next.config.ts`). Error boundaries (`app/error.tsx`,
-`app/global-error.tsx`) report through it.
+Errors-only Sentry, env-gated **and lazy** — with no
+`NEXT_PUBLIC_SENTRY_DSN` set, zero Sentry bytes ship to the client; with
+one, the SDK loads as an async chunk after hydration (deviation 97). Error
+boundaries (`app/error.tsx`, `app/global-error.tsx`) report through
+`lib/report-error.ts`. Source-map upload additionally needs
+`SENTRY_AUTH_TOKEN`/`SENTRY_ORG`/`SENTRY_PROJECT`, wired conditionally in
+`next.config.ts`. See `.env.local.example`.
 
 ## Status: M6 complete (PWA polish, performance & launch hardening)
 
