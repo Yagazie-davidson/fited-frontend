@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import * as Sentry from "@sentry/nextjs";
+import { reportError } from "@/lib/report-error";
 import "./globals.css";
 
 // Replaces the root layout when the layout itself throws, so it must render
@@ -16,7 +16,7 @@ export default function GlobalError({
   unstable_retry: () => void;
 }) {
   useEffect(() => {
-    Sentry.captureException(error); // noop until a DSN exists
+    reportError(error); // noop until a DSN exists (lib/report-error.ts)
   }, [error]);
 
   return (

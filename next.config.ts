@@ -41,7 +41,11 @@ const nextConfig: NextConfig = {
 const withSerwist = withSerwistInit({
   swSrc: "app/sw.ts",
   swDest: "public/sw.js",
-  disable: process.env.NODE_ENV === "development",
+  // LHCI_DISABLE_SW: the lighthouse script builds without the SW — its
+  // install-time precache pulls the whole build through the network during
+  // the audit window, drowning the page's own script cost (the thing the
+  // 200KB budget measures) and saturating emulated-mobile bandwidth.
+  disable: process.env.NODE_ENV === "development" || process.env.LHCI_DISABLE_SW === "1",
 });
 
 const composed = withSerwist(nextConfig);

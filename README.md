@@ -24,10 +24,68 @@ calls `/api/healthz`, which `next.config.ts` rewrites to `fited-api`.
   `webworker` lib, which conflicts with the app's `dom` lib.
 - `npm run lint`
 - `npm test` — Vitest (unit tests in `lib/`, component tests via
-  `@testing-library/react` next to each client component). No Playwright/E2E
-  yet — see `docs/ENGINEERING_SPEC.md`'s M1 task-11 implementation note.
+  `@testing-library/react` next to each client component, plus `vitest-axe`
+  a11y smoke cases). No Playwright/E2E — see `docs/ENGINEERING_SPEC.md`'s M1
+  task-11 implementation note.
+- `npm run lighthouse` — builds production and audits `/` + `/signin` on
+  emulated mobile against the M6 budgets (`lighthouserc.cjs`: Performance
+  ≥90, A11y ≥95, LCP <2.5s, CLS <0.1, script ≤200KB). Needs Chrome — set
+  `CHROME_PATH` if LHCI can't find it. CI runs the same job.
+- `node scripts/generate-icons.mjs` — regenerates `public/icons/` from the
+  inline SVG mark after a glyph tweak.
 
-## Status: M2 Phase 2 complete (wardrobe UI)
+## PWA (M6)
+
+- **Install:** the manifest (`public/manifest.webmanifest`) opens installed
+  apps at `/wardrobe`. Chromium: Settings → `INSTALL APP` re-triggers the
+  captured native prompt. iOS Safari: Share → Add to Home Screen (the
+  Settings row shows this hint). Lighthouse 12 removed the PWA category, so
+  installability is enforced by `lib/manifest.test.ts` + a manual install
+  check per release.
+- **Offline (read-only):** the service worker (`app/sw.ts`) precaches the
+  app shell + `/~offline`, caches Cloudinary images (cache-first, 200-entry
+  LRU) and page shells (network-first, 3s timeout); wardrobe/outfit JSON
+  survives restarts via TanStack Query persistence to IndexedDB
+  (`lib/query-persister.ts`, busted per build). Mutations offline fail with
+  a "You're offline" message. Signing out (or deleting the account) purges
+  every local trace — query cache, IndexedDB payload, builder draft, SW
+  runtime caches (`lib/purge-local-data.ts`).
+- **Updates:** new deploys don't activate silently (`skipWaiting: false`);
+  a `NEW VERSION AVAILABLE — RELOAD` toast promotes the waiting worker.
+- **Version:** stamped from git at build (`next.config.ts` →
+  `lib/app-version.ts`); shown in Settings, used as the persistence buster
+  and the `/~offline` precache revision.
+
+### Authenticated-page Lighthouse audits (manual)
+
+CI audits only public pages (`/wardrobe` redirects to `/signin` without a
+session). To audit signed-in surfaces: sign in via magic link in Chrome,
+copy the `dw_session` cookie value from DevTools, then
+
+```bash
+npx lhci collect --url=http://localhost:3000/wardrobe \
+  --settings.extraHeaders='{"Cookie":"dw_session=<value>"}'
+```
+
+## Observability (M6)
+
+Errors-only Sentry, env-gated — everything is a silent noop until the owner
+supplies `NEXT_PUBLIC_SENTRY_DSN` (see `.env.local.example`; source-map
+upload additionally needs `SENTRY_AUTH_TOKEN`/`SENTRY_ORG`/`SENTRY_PROJECT`,
+wired conditionally in `next.config.ts`). Error boundaries (`app/error.tsx`,
+`app/global-error.tsx`) report through it.
+
+## Status: M6 complete (PWA polish, performance & launch hardening)
+
+**M6:** installable PWA (manifest + icons + install row), read-only offline
+browsing, update toast, bottom tab bar (`WARDROBE / OUTFITS / SETTINGS`),
+`/account` rebuilt as the Settings screen (display-name edit via
+`PATCH /v1/me`, sign-in methods, version), 404/500/global/offline error
+pages, env-gated Sentry, LHCI budgets, `vitest-axe` a11y net. M3 (browse/
+search/filter), M4 (outfit builder), and M5 (recommendations) shipped
+earlier — see `HANDOFF.md`.
+
+## Milestone history: M2 Phase 2 (wardrobe UI)
 
 **M1 (auth):** `/signin` (magic link + Google), `/auth/verify` (magic-link
 landing), `/account` (signed-in shell), `proxy.ts` (route guard).

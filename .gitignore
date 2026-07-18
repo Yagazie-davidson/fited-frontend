@@ -39,6 +39,9 @@ yarn-error.log*
 /public/sw.js.map
 /public/swe-worker-*.js
 
+# lighthouse ci artifacts
+/.lighthouseci
+
 # vercel
 .vercel
 
