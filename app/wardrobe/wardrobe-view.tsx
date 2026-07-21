@@ -93,7 +93,9 @@ export function WardrobeView() {
 
   // Any narrowing facet or non-default sort switches the grid from grouped
   // browse to a flat result list (grouping would hide the chosen sort order).
-  const filtering = hasActiveFilters(filters) || (filters.sort !== undefined && filters.sort !== "newest");
+  const filtering =
+    hasActiveFilters(filters) ||
+    (filters.sort !== undefined && filters.sort !== "newest");
 
   const serverItems = flattenItems(itemsData);
   const serverIds = new Set(serverItems.map((i) => i.id));
@@ -101,9 +103,13 @@ export function WardrobeView() {
   const runUpload = useCallback(
     async (upload: PendingUpload) => {
       const setFailed = () =>
-        setPending((prev) => prev.map((p) => (p.id === upload.id ? { ...p, failed: true } : p)));
+        setPending((prev) =>
+          prev.map((p) => (p.id === upload.id ? { ...p, failed: true } : p)),
+        );
       const setPercent = (percent: number) =>
-        setPending((prev) => prev.map((p) => (p.id === upload.id ? { ...p, percent } : p)));
+        setPending((prev) =>
+          prev.map((p) => (p.id === upload.id ? { ...p, percent } : p)),
+        );
 
       const prep = await prepareImageForUpload(upload.file);
       if (!prep.ok) return setFailed();
@@ -163,7 +169,9 @@ export function WardrobeView() {
       if (stalled) {
         // Client-side upload failure: re-run the whole pipeline for this draft.
         setPending((prev) =>
-          prev.map((p) => (p.id === item.id ? { ...p, failed: false, percent: 0 } : p)),
+          prev.map((p) =>
+            p.id === item.id ? { ...p, failed: false, percent: 0 } : p,
+          ),
         );
         void runUpload({ ...stalled, failed: false, percent: 0 });
       } else {
@@ -184,7 +192,10 @@ export function WardrobeView() {
 
   const handleToggleFavorite = useCallback(
     (item: ClothingItem) => {
-      toggleFavoriteMutation.mutate({ id: item.id, favorite: !item.isFavorite });
+      toggleFavoriteMutation.mutate({
+        id: item.id,
+        favorite: !item.isFavorite,
+      });
     },
     [toggleFavoriteMutation],
   );
@@ -195,23 +206,40 @@ export function WardrobeView() {
     ? []
     : pending
         .filter((p) => !serverIds.has(p.id))
-        .map((p) => ({ item: pendingToItem(p), previewUrl: p.previewUrl, uploadPercent: p.percent }));
+        .map((p) => ({
+          item: pendingToItem(p),
+          previewUrl: p.previewUrl,
+          uploadPercent: p.percent,
+        }));
   const serverEntries: GridEntry[] = serverItems.map((item) => ({ item }));
   const entries = [...pendingEntries, ...serverEntries];
 
   const cats = categories ?? [];
   const wardrobeEmpty = !isLoading && entries.length === 0 && !filtering;
   const noMatches = !isLoading && entries.length === 0 && filtering;
-  const addControl = cats.length > 0 ? <AddItem categories={cats} onCommit={handleCommit} /> : null;
+  // Two renderings of the same trigger: labeled for the empty state's single
+  // CTA, icon-only for the sticky header capsule once there's a grid to browse.
+  const addControl =
+    cats.length > 0 ? (
+      <AddItem categories={cats} onCommit={handleCommit} />
+    ) : null;
+  const compactAddControl =
+    cats.length > 0 ? (
+      <AddItem categories={cats} onCommit={handleCommit} compact />
+    ) : null;
 
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-5 pt-10 pb-28 md:px-8">
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <h1 className="text-h1 font-semibold uppercase tracking-tight text-text-primary">Wardrobe</h1>
-        {!wardrobeEmpty && addControl}
-      </div>
+      {/* <h1 className="mb-6 text-h1 font-semibold uppercase tracking-tight text-text-primary">Wardrobe</h1> */}
 
-      {!wardrobeEmpty && !isError && <FilterBar filters={filters} onChange={setFilters} categories={cats} />}
+      {!wardrobeEmpty && !isError && (
+        <FilterBar
+          filters={filters}
+          onChange={setFilters}
+          categories={cats}
+          addControl={compactAddControl}
+        />
+      )}
 
       {isLoading && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -223,7 +251,9 @@ export function WardrobeView() {
 
       {isError && !isLoading && (
         <div className="flex flex-col items-center gap-4 py-24 text-center">
-          <p className="text-small text-text-secondary">We couldn&rsquo;t load your wardrobe.</p>
+          <p className="text-small text-text-secondary">
+            We couldn&rsquo;t load your wardrobe.
+          </p>
           <button
             type="button"
             onClick={() => void refetch()}
@@ -237,7 +267,13 @@ export function WardrobeView() {
       {wardrobeEmpty && !isError && (
         <EmptyState
           icon={
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <svg
+              width="32"
+              height="32"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
               <path
                 d="M6 3h12l-1.5 4h-9L6 3zM4.5 7h15l-1 14h-13l-1-14z"
                 stroke="currentColor"
@@ -274,7 +310,10 @@ export function WardrobeView() {
               optimistic upload cards, so a filtered list can't skew its count. */}
           {!filtering && <BackfillBanner items={serverItems} />}
           {filtering && (
-            <p className="mb-3 text-caption text-text-secondary" aria-live="polite">
+            <p
+              className="mb-3 text-caption text-text-secondary"
+              aria-live="polite"
+            >
               {entries.length}
               {hasNextPage ? "+" : ""} {entries.length === 1 ? "item" : "items"}
             </p>

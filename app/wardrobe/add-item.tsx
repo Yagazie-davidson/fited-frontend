@@ -22,9 +22,12 @@ export interface AddItemDraft {
 export function AddItem({
   categories,
   onCommit,
+  compact = false,
 }: {
   categories: Category[];
   onCommit: (draft: AddItemDraft) => void;
+  /** Icon-only trigger for the sticky header capsule, vs. the labeled button used by the empty state. */
+  compact?: boolean;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [draftFile, setDraftFile] = useState<{ file: File; previewUrl: string } | null>(null);
@@ -85,13 +88,26 @@ export function AddItem({
         className="sr-only"
         data-testid="add-item-input"
       />
-      <button
-        type="button"
-        onClick={() => inputRef.current?.click()}
-        className="dw-focus rounded-sm bg-accent px-6 py-3 text-caption font-medium uppercase tracking-wide text-white"
-      >
-        Add item
-      </button>
+      {compact ? (
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          aria-label="Add item"
+          className="dw-focus flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-white transition-transform duration-150 active:scale-95"
+        >
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+          </svg>
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          className="dw-focus rounded-sm bg-accent px-6 py-3 text-caption font-medium uppercase tracking-wide text-white"
+        >
+          Add item
+        </button>
+      )}
 
       {sizeError && (
         <p role="alert" className="mt-2 text-small text-danger">

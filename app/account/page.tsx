@@ -21,10 +21,9 @@ export default async function AccountPage() {
   }
 
   return (
-    <main className="flex min-h-full flex-1 flex-col items-center justify-center gap-16 px-6 pt-24 pb-32 md:px-12">
-      {/* The bottom tab bar owns cross-surface navigation now (M6); this
-          page is purely the Settings surface. */}
-      <h1 className="text-h1 font-semibold uppercase tracking-tight text-text-primary">Settings</h1>
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col items-center px-5 pt-10 pb-28 md:px-8">
+      {/* Tab bar already labels this destination "Settings" (M6) — matches
+          wardrobe/outfits in dropping a redundant on-page title. */}
       <AccountShell user={user} />
     </main>
   );

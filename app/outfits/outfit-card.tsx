@@ -9,7 +9,11 @@ export interface OutfitCardProps {
   onToggleFavorite: () => void;
 }
 
-export function OutfitCard({ outfit, onOpen, onToggleFavorite }: OutfitCardProps) {
+export function OutfitCard({
+  outfit,
+  onOpen,
+  onToggleFavorite,
+}: OutfitCardProps) {
   return (
     // No card chrome (owner direction 2026-07-17): the outfit sits directly on
     // the gallery-white app surface; only the preview and the meta row.
@@ -25,7 +29,7 @@ export function OutfitCard({ outfit, onOpen, onToggleFavorite }: OutfitCardProps
           <span className="truncate text-small font-medium text-text-primary">
             {outfit.name ?? "Untitled outfit"}
           </span>
-          <span className="shrink-0 font-mono text-[11px] uppercase text-text-secondary">
+          <span className="shrink-0 font-sans text-[11px] uppercase text-text-secondary">
             {outfit.wearCount > 0 ? `Worn ×${outfit.wearCount}` : "Unworn"}
           </span>
         </span>
@@ -34,7 +38,9 @@ export function OutfitCard({ outfit, onOpen, onToggleFavorite }: OutfitCardProps
         type="button"
         onClick={onToggleFavorite}
         aria-pressed={outfit.isFavorite}
-        aria-label={outfit.isFavorite ? "Remove from favourites" : "Add to favourites"}
+        aria-label={
+          outfit.isFavorite ? "Remove from favourites" : "Add to favourites"
+        }
         className={`dw-focus absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full bg-surface/80 backdrop-blur-sm after:absolute after:-inset-1.5 after:content-[''] ${
           outfit.isFavorite ? "text-accent" : "text-text-secondary"
         }`}

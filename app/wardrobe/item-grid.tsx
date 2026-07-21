@@ -63,7 +63,10 @@ export function ItemGrid({
     }
     return [...categories]
       .sort((a, b) => a.sortOrder - b.sortOrder)
-      .map((category) => ({ category, entries: byCategory.get(category.id) ?? [] }))
+      .map((category) => ({
+        category,
+        entries: byCategory.get(category.id) ?? [],
+      }))
       .filter((group) => group.entries.length > 0);
   }, [grouped, entries, categories]);
 
@@ -72,12 +75,18 @@ export function ItemGrid({
       <GridTile
         item={entry.item}
         caption={categoryName}
-        {...(entry.previewUrl !== undefined ? { previewUrl: entry.previewUrl } : {})}
-        {...(entry.uploadPercent !== undefined ? { uploadPercent: entry.uploadPercent } : {})}
+        {...(entry.previewUrl !== undefined
+          ? { previewUrl: entry.previewUrl }
+          : {})}
+        {...(entry.uploadPercent !== undefined
+          ? { uploadPercent: entry.uploadPercent }
+          : {})}
         label={tileLabel(categoryName, entry)}
         onOpen={() => onOpen(entry.item)}
         onRetry={() => onRetry(entry.item)}
-        {...(onToggleFavorite ? { onToggleFavorite: () => onToggleFavorite(entry.item) } : {})}
+        {...(onToggleFavorite
+          ? { onToggleFavorite: () => onToggleFavorite(entry.item) }
+          : {})}
       />
     </li>
   );
@@ -85,7 +94,9 @@ export function ItemGrid({
   if (!groups) {
     return (
       <ul className={GRID_CLASS}>
-        {entries.map((entry) => renderTile(entry, categoryNames.get(entry.item.categoryId) ?? "Item"))}
+        {entries.map((entry) =>
+          renderTile(entry, categoryNames.get(entry.item.categoryId) ?? "Item"),
+        )}
       </ul>
     );
   }
@@ -96,11 +107,13 @@ export function ItemGrid({
         <section key={category.id} aria-labelledby={`cat-${category.id}`}>
           <h2
             id={`cat-${category.id}`}
-            className="mb-2 border-b border-border-hairline pb-1.5 font-mono text-caption uppercase text-text-secondary"
+            className="mb-2 border-b border-border-hairline pb-1.5 font-sans text-caption uppercase text-text-secondary"
           >
             {category.name} ({groupEntries.length})
           </h2>
-          <ul className={GRID_CLASS}>{groupEntries.map((entry) => renderTile(entry, category.name))}</ul>
+          <ul className={GRID_CLASS}>
+            {groupEntries.map((entry) => renderTile(entry, category.name))}
+          </ul>
         </section>
       ))}
     </div>

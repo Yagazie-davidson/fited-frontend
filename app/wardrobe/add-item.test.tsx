@@ -67,4 +67,16 @@ describe("AddItem", () => {
     await u.selectOptions(screen.getByLabelText("Category"), "c-shirts");
     expect(screen.getByRole("button", { name: /add to wardrobe/i })).toBeEnabled();
   });
+
+  test("compact renders an icon-only trigger with an accessible label, and still opens the form", async () => {
+    const u = userEvent.setup();
+    render(<AddItem categories={categories} onCommit={vi.fn()} compact />);
+
+    const trigger = screen.getByRole("button", { name: "Add item" });
+    expect(trigger).not.toHaveTextContent("Add item"); // icon-only — name comes from aria-label
+    expect(screen.queryByText("Add item")).not.toBeInTheDocument();
+
+    await u.upload(screen.getByTestId("add-item-input"), selectFile(1024));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
 });

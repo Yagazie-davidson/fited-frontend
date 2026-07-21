@@ -3,10 +3,15 @@
 /*
   Design tokens — archive-minimal restyle (2026-07-17), superseding the
   editorial × scrapbook pass the owner rejected. The look is a fashion
-  archive/database: gallery-white ground, near-black ink, system type only
-  (no webfonts), sharp corners, density over decoration. Black IS the accent —
-  primary actions are flat black; the only remaining color is functional
-  danger red. Token NAMES are unchanged so components re-skin without edits.
+  archive/database: gallery-white ground, near-black ink, sharp corners,
+  density over decoration. Black IS the accent — primary actions are flat
+  black; the only remaining color is functional danger red. Token NAMES are
+  unchanged so components re-skin without edits.
+
+  Typeface (owner direction 2026-07-21, see docs/DECISIONS.md #99): Google
+  Sans / Google Sans Code via `next/font/google`, reversing the "no webfonts"
+  clause of the 2026-07-17 decision below. Everything else from that pass
+  (tokens, corners, density, copy register) is unchanged.
 */
 
 :root {
@@ -20,8 +25,11 @@
 }
 
 @theme inline {
-  --font-sans: system-ui, -apple-system, "Helvetica Neue", "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, "SF Mono", "Menlo", monospace;
+  /* Google Sans / Google Sans Code (owner direction 2026-07-21, DECISIONS.md
+     #99), self-hosted via next/font/google in app/layout.tsx. System stacks
+     kept as fallback for pre-hydration/failed-load paint. */
+  --font-sans: var(--font-google-sans), system-ui, -apple-system, "Helvetica Neue", "Segoe UI", sans-serif;
+  --font-mono: var(--font-google-sans-code), ui-monospace, "SF Mono", "Menlo", monospace;
 
   --color-surface: var(--surface);
   --color-surface-elevated: var(--surface-elevated);
@@ -42,6 +50,9 @@
   /* Canvas float + cutout depth — flat-lay contract, unchanged. */
   --shadow-ambient: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.08);
   --drop-shadow-cutout: 0 6px 12px rgb(0 0 0 / 0.12);
+
+  /* Floating nav chrome — lifted clear of whatever scrolls beneath it. */
+  --shadow-float: 0 2px 8px rgb(0 0 0 / 0.08), 0 12px 24px rgb(0 0 0 / 0.10);
 
   /* Type scale: 34/28/22/17/15/13 — quiet, dense, no display theatrics. */
   --text-display: 2.125rem;
@@ -72,12 +83,24 @@
   --radius-sm: 2px;
   --radius-md: 2px;
   --radius-lg: 4px;
+
+  /*
+    Floating glass chrome radius — the tab bar and the sticky wardrobe header
+    are the one deliberate rounded/blur exception to the sharp defaults above
+    (see the `.dw-glass` comment below). The tab bar uses `rounded-full`
+    directly (a single slim row); this token is for wider, multi-row floating
+    surfaces like the wardrobe header capsule.
+  */
+  --radius-xl: 1.25rem;
 }
 
 body {
   background: var(--color-surface);
   color: var(--color-text-primary);
   font-family: var(--font-sans);
+  /* Stops the browser's own native pull-to-refresh/rubber-band bounce from
+     firing alongside components/ui/pull-to-refresh.tsx's custom gesture. */
+  overscroll-behavior-y: contain;
 }
 
 @layer components {
@@ -88,6 +111,40 @@ body {
   .dw-focus:focus-visible {
     outline: 2px solid var(--color-text-primary);
     outline-offset: 2px;
+  }
+
+  /*
+    Frosted-glass surface for floating chrome — the bottom tab bar and the
+    sticky wardrobe search/filter header share this one surface, modeled on
+    iOS's translucent floating chrome rather than the flat gallery-white
+    archive look used everywhere else (owner direction 2026-07-21, a scoped
+    exception to the sharp-corner default; see DECISIONS.md). Content
+    scrolls under these surfaces rather than being pushed by an opaque strip.
+    Radius is set per-consumer (`rounded-full` on the tab bar, `--radius-xl`
+    on the header capsule), not by this shared class.
+  */
+  .dw-glass {
+    background: rgb(255 255 255 / 0.72);
+    border: 1px solid var(--color-border-hairline);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .dw-glass {
+    background: var(--color-surface-elevated);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .dw-glass {
+    background: var(--color-surface-elevated);
+    border-color: var(--color-text-primary);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 }
 

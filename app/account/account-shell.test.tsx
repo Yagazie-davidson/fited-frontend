@@ -131,7 +131,8 @@ describe("AccountShell", () => {
     await u.click(screen.getByRole("button", { name: /delete account/i }));
     await u.click(screen.getByRole("button", { name: /cancel/i }));
 
-    expect(screen.queryByLabelText(/type/i)).not.toBeInTheDocument();
+    // The confirmation sheet plays its exit spring before unmounting.
+    await waitFor(() => expect(screen.queryByLabelText(/type/i)).not.toBeInTheDocument());
     expect(apiClient.deleteAccount).not.toHaveBeenCalled();
   });
 
@@ -219,7 +220,8 @@ describe("AccountShell", () => {
 
     expect(apiClient.updateProfile).toHaveBeenCalledWith("New Name");
     await waitFor(() => expect(screen.getByText("New Name")).toBeInTheDocument());
-    expect(screen.queryByLabelText(/display name/i)).not.toBeInTheDocument();
+    // The edit sheet plays its exit spring before unmounting.
+    await waitFor(() => expect(screen.queryByLabelText(/display name/i)).not.toBeInTheDocument());
   });
 
   test("a failed profile save shows the inline error", async () => {

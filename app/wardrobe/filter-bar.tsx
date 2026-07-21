@@ -58,7 +58,12 @@ function toggleValue<T>(value: T, list: T[] | undefined): T[] {
   return current.includes(value) ? current.filter((v) => v !== value) : [...current, value];
 }
 
-/** Facets active beyond search/category/favourites — what the Filters badge counts. */
+/**
+ * Facets active beyond search/category/favourites — what the Filters badge
+ * counts. Sort counts too once it's non-default: Sort has no top-level
+ * control of its own (it lives inside this sheet, see `FilterSheetBody`), so
+ * the badge is the only signal that a non-default sort is applied.
+ */
 export function sheetFacetCount(filters: ItemFilters): number {
   const normalized = normalizeFilters(filters);
   return [
@@ -67,19 +72,28 @@ export function sheetFacetCount(filters: ItemFilters): number {
     normalized.occasions,
     normalized.formality,
     normalized.brand,
+    normalized.sort,
   ].filter((facet) => facet !== undefined).length;
 }
 
+/**
+ * `shape="pill"` is the floating header-capsule chrome (rounded-full, to
+ * match the tab bar). The default `"sharp"` is the flat archive look used
+ * everywhere else, including the facet chips inside the (non-floating)
+ * Filters sheet — the rounded treatment is scoped to floating chrome only.
+ */
 function Chip({
   active,
   onClick,
   children,
   ariaLabel,
+  shape = "sharp",
 }: {
   active: boolean;
   onClick: () => void;
   children: React.ReactNode;
   ariaLabel?: string;
+  shape?: "sharp" | "pill";
 }) {
   return (
     <button
@@ -87,7 +101,9 @@ function Chip({
       onClick={onClick}
       aria-pressed={active}
       {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
-      className={`dw-focus shrink-0 rounded-sm border px-3 py-1.5 text-caption font-medium uppercase transition-colors ${
+      className={`dw-focus shrink-0 border px-3 py-1.5 text-caption font-medium uppercase transition-[color,background-color,border-color,transform] duration-150 active:scale-95 ${
+        shape === "pill" ? "rounded-full" : "rounded-sm"
+      } ${
         active
           ? "border-accent bg-accent text-white"
           : "border-border-hairline bg-surface-elevated text-text-secondary"
@@ -100,19 +116,26 @@ function Chip({
 
 /**
  * The M3 browse controls (spec "Organizing Clothing"): search, category chips,
- * favourites, sort, and a bottom sheet for the deeper facets (colour, season,
+ * favourites, and a bottom sheet for the deeper facets (sort, colour, season,
  * occasion, formality, brand). Stateless over `filters` — the wardrobe view
  * owns the single filter state; the search box is uncontrolled (the DOM owns
  * the text) so typing stays instant while the query is debounced.
+ *
+ * Renders as a sticky floating glass capsule (`.dw-glass`), the same floating
+ * chrome language as the bottom tab bar — the grid scrolls underneath it
+ * rather than it scrolling away with the page.
  */
 export function FilterBar({
   filters,
   onChange,
   categories,
+  addControl,
 }: {
   filters: ItemFilters;
   onChange: (filters: ItemFilters) => void;
   categories: Category[];
+  /** The compact icon-only add-item trigger, rendered next to search. */
+  addControl?: React.ReactNode;
 }) {
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -152,60 +175,66 @@ export function FilterBar({
   const facetCount = sheetFacetCount(filters);
 
   return (
-    <div className="mb-6 flex flex-col gap-3">
-      <div className="relative">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 20 20"
-          fill="none"
-          aria-hidden="true"
-          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary"
-        >
-          <circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="1.5" />
-          <path d="m13.5 13.5 3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        </svg>
-        <input
-          ref={searchRef}
-          type="search"
-          defaultValue={filters.q ?? ""}
-          onChange={handleSearchInput}
-          placeholder="Search your wardrobe"
-          aria-label="Search your wardrobe"
-          className="dw-focus w-full rounded-sm border border-border-hairline bg-surface-elevated py-2.5 pl-11 pr-4 text-small text-text-primary placeholder:text-text-secondary"
-        />
-      </div>
-
-      <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 md:-mx-8 md:px-8" role="group" aria-label="Category">
-        <Chip
-          active={filters.categoryId === undefined}
-          onClick={() => onChange({ ...filters, categoryId: undefined })}
-        >
-          All
-        </Chip>
-        {categories.map((category) => (
-          <Chip
-            key={category.id}
-            active={filters.categoryId === category.id}
-            onClick={() =>
-              onChange({
-                ...filters,
-                categoryId: filters.categoryId === category.id ? undefined : category.id,
-              })
-            }
+    <div
+      className="dw-glass sticky top-[calc(env(safe-area-inset-top)+12px)] z-30 mb-6 flex flex-col gap-3 rounded-[var(--radius-xl)] p-3 shadow-float"
+    >
+      <div className="flex items-center gap-2">
+        <div className="relative flex-1">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 20 20"
+            fill="none"
+            aria-hidden="true"
+            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary"
           >
-            {category.name}
-          </Chip>
-        ))}
+            <circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="1.5" />
+            <path d="m13.5 13.5 3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          </svg>
+          <input
+            ref={searchRef}
+            type="search"
+            defaultValue={filters.q ?? ""}
+            onChange={handleSearchInput}
+            placeholder="Search your wardrobe"
+            aria-label="Search your wardrobe"
+            className="dw-focus w-full rounded-full border border-border-hairline bg-surface-elevated py-2.5 pl-11 pr-4 text-base sm:text-small text-text-primary placeholder:text-text-secondary"
+          />
+        </div>
+        {addControl}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Chip
-          active={filters.favorite === true}
-          onClick={() => onChange({ ...filters, favorite: filters.favorite ? undefined : true })}
-        >
-          <span className="flex items-center gap-1.5">
-            <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true">
+      <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1" role="group" aria-label="Category">
+          <Chip
+            shape="pill"
+            active={filters.categoryId === undefined}
+            onClick={() => onChange({ ...filters, categoryId: undefined })}
+          >
+            All
+          </Chip>
+          {categories.map((category) => (
+            <Chip
+              key={category.id}
+              shape="pill"
+              active={filters.categoryId === category.id}
+              onClick={() =>
+                onChange({
+                  ...filters,
+                  categoryId: filters.categoryId === category.id ? undefined : category.id,
+                })
+              }
+            >
+              {category.name}
+            </Chip>
+          ))}
+          <Chip
+            shape="pill"
+            ariaLabel="Favourites"
+            active={filters.favorite === true}
+            onClick={() => onChange({ ...filters, favorite: filters.favorite ? undefined : true })}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
               <path
                 d="M12 20.3 4.7 13a4.8 4.8 0 0 1 0-6.8 4.8 4.8 0 0 1 6.8 0l.5.5.5-.5a4.8 4.8 0 0 1 6.8 6.8L12 20.3z"
                 fill={filters.favorite ? "currentColor" : "none"}
@@ -214,27 +243,10 @@ export function FilterBar({
                 strokeLinejoin="round"
               />
             </svg>
-            Favourites
-          </span>
-        </Chip>
+          </Chip>
+        </div>
 
-        <label className="flex items-center gap-1.5 rounded-sm border border-border-hairline bg-surface-elevated py-1.5 pl-3 pr-2 text-caption font-medium uppercase text-text-secondary">
-          Sort
-          <select
-            value={filters.sort ?? "newest"}
-            onChange={(e) => onChange({ ...filters, sort: e.target.value as ItemSort })}
-            aria-label="Sort by"
-            className="dw-focus bg-transparent text-caption font-medium uppercase text-text-primary"
-          >
-            {ITEM_SORTS.map((sort) => (
-              <option key={sort} value={sort}>
-                {SORT_LABELS[sort]}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <Chip active={facetCount > 0} onClick={() => setSheetOpen(true)}>
+        <Chip shape="pill" active={facetCount > 0} onClick={() => setSheetOpen(true)}>
           <span className="flex items-center gap-1.5">
             Filters
             {facetCount > 0 && (
@@ -287,6 +299,18 @@ function FilterSheetBody({
 
   return (
     <div className="flex flex-col gap-5 pt-2">
+      <FacetSection label="Sort">
+        {ITEM_SORTS.map((sort) => (
+          <Chip
+            key={sort}
+            active={(filters.sort ?? "newest") === sort}
+            onClick={() => onChange({ ...filters, sort })}
+          >
+            {SORT_LABELS[sort]}
+          </Chip>
+        ))}
+      </FacetSection>
+
       <FacetSection label="Colour">
         {COLOR_FAMILIES.map((family) => {
           const active = filters.colorFamilies?.includes(family) ?? false;

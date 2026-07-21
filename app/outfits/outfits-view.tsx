@@ -10,7 +10,15 @@ import { ForYou } from "./for-you";
 import { useOutfits, flattenOutfits, useToggleOutfitFavorite } from "./queries";
 
 export function OutfitsView() {
-  const { data, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useOutfits({});
+  const {
+    data,
+    isLoading,
+    isError,
+    refetch,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useOutfits({});
   const toggleFavorite = useToggleOutfitFavorite();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [tab, setTab] = useState<"saved" | "foryou">("saved");
@@ -27,29 +35,62 @@ export function OutfitsView() {
     </Link>
   );
 
+  // Icon-only twin of buildCta for the sticky capsule (matches the wardrobe
+  // header's compact AddItem trigger); the labeled version stays for the
+  // empty state's single CTA.
+  const compactBuildCta = (
+    <Link
+      href="/outfits/builder"
+      aria-label="New outfit"
+      className="dw-focus flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-white transition-transform duration-150 active:scale-95"
+    >
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 20 20"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M10 4v12M4 10h12"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+        />
+      </svg>
+    </Link>
+  );
+
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-5 pt-10 pb-28 md:px-8">
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <h1 className="text-h1 font-semibold uppercase tracking-tight text-text-primary">Outfits</h1>
-        {!empty && buildCta}
-      </div>
-
-      <div className="mb-6 flex gap-6 border-b border-border-hairline">
-        {(["saved", "foryou"] as const).map((key) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setTab(key)}
-            aria-current={tab === key ? "page" : undefined}
-            className={`dw-focus -mb-px border-b pb-2 font-mono text-caption uppercase tracking-wide ${
-              tab === key
-                ? "border-text-primary text-text-primary"
-                : "border-transparent text-text-secondary"
-            }`}
-          >
-            {key === "saved" ? "Saved" : "For you"}
-          </button>
-        ))}
+      {/* Sticky floating glass capsule (.dw-glass), matching the wardrobe
+          header and tab bar's floating-chrome language — the Saved/For you
+          switch is this page's equivalent of the wardrobe's category chips,
+          and New outfit its equivalent of Add item. No search/filters here:
+          this page has no facets to match those against. */}
+      <div className="dw-glass sticky top-[calc(env(safe-area-inset-top)+12px)] z-30 mb-6 flex items-center gap-2 rounded-[var(--radius-xl)] p-3 shadow-float">
+        <div
+          className="flex min-w-0 flex-1 gap-2"
+          role="group"
+          aria-label="View"
+        >
+          {(["saved", "foryou"] as const).map((key) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setTab(key)}
+              aria-current={tab === key ? "page" : undefined}
+              className={`dw-focus flex-1 rounded-full border px-3 py-2 text-center font-sans text-caption font-medium uppercase tracking-wide transition-[color,background-color,border-color,transform] duration-150 active:scale-95 ${
+                tab === key
+                  ? "border-accent bg-accent text-white"
+                  : "border-border-hairline bg-surface-elevated text-text-secondary"
+              }`}
+            >
+              {key === "saved" ? "Saved" : "For you"}
+            </button>
+          ))}
+        </div>
+        {!empty && compactBuildCta}
       </div>
 
       {tab === "foryou" && <ForYou />}
@@ -64,7 +105,9 @@ export function OutfitsView() {
 
       {tab === "saved" && isError && !isLoading && (
         <div className="flex flex-col items-center gap-4 py-24 text-center">
-          <p className="text-small text-text-secondary">We couldn&rsquo;t load your outfits.</p>
+          <p className="text-small text-text-secondary">
+            We couldn&rsquo;t load your outfits.
+          </p>
           <button
             type="button"
             onClick={() => void refetch()}
@@ -92,7 +135,10 @@ export function OutfitsView() {
                 outfit={outfit}
                 onOpen={() => setSelectedId(outfit.id)}
                 onToggleFavorite={() =>
-                  toggleFavorite.mutate({ id: outfit.id, favorite: !outfit.isFavorite })
+                  toggleFavorite.mutate({
+                    id: outfit.id,
+                    favorite: !outfit.isFavorite,
+                  })
                 }
               />
             ))}

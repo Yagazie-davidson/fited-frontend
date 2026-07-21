@@ -40,9 +40,9 @@ afterEach(() => {
 });
 
 describe("sheetFacetCount", () => {
-  test("counts only the sheet facets, not search/category/favourites/sort", () => {
+  test("counts the sheet facets, not search/category/favourites", () => {
     expect(sheetFacetCount({})).toBe(0);
-    expect(sheetFacetCount({ q: "linen", categoryId: "c1", favorite: true, sort: "most_worn" })).toBe(0);
+    expect(sheetFacetCount({ q: "linen", categoryId: "c1", favorite: true })).toBe(0);
     expect(
       sheetFacetCount({
         colorFamilies: ["NAVY"],
@@ -54,6 +54,11 @@ describe("sheetFacetCount", () => {
     ).toBe(5);
     // Emptied-out arrays are inactive, not a facet.
     expect(sheetFacetCount({ colorFamilies: [], seasons: ["WINTER"] })).toBe(1);
+  });
+
+  test("a non-default sort counts too, since Sort has no top-level control of its own", () => {
+    expect(sheetFacetCount({ sort: "newest" })).toBe(0);
+    expect(sheetFacetCount({ sort: "most_worn" })).toBe(1);
   });
 });
 
@@ -114,11 +119,13 @@ describe("FilterBar", () => {
     expect(onChange).toHaveBeenCalledWith({ favorite: undefined });
   });
 
-  test("changing the sort passes it through", async () => {
+  test("changing the sort (inside the Filters sheet) passes it through", async () => {
     const u = userEvent.setup();
-    const onChange = renderBar();
+    const onChange = vi.fn();
+    renderBar({}, onChange);
+    await openSheet(u);
 
-    await u.selectOptions(screen.getByRole("combobox", { name: "Sort by" }), "most_worn");
+    await u.click(screen.getByRole("button", { name: "Most worn" }));
     expect(onChange).toHaveBeenCalledWith({ sort: "most_worn" });
   });
 
