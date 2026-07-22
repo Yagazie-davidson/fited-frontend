@@ -61,6 +61,28 @@ export function OutfitsView() {
     </Link>
   );
 
+  // Secondary action (bordered, not accent-filled — New outfit stays primary):
+  // entry point into M7 collaborative sessions, independent of whether the
+  // user has any saved outfits yet.
+  const compactSessionCta = (
+    <Link
+      href="/session/new"
+      aria-label="Start a style session"
+      className="dw-focus flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border-hairline bg-surface-elevated text-text-primary transition-transform duration-150 active:scale-95"
+    >
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 20 20"
+        fill="none"
+        aria-hidden="true"
+      >
+        <circle cx="7" cy="10" r="4.25" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="13" cy="10" r="4.25" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
+    </Link>
+  );
+
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-5 pt-10 pb-28 md:px-8">
       {/* Sticky floating glass capsule (.dw-glass), matching the wardrobe
@@ -90,6 +112,7 @@ export function OutfitsView() {
             </button>
           ))}
         </div>
+        {compactSessionCta}
         {!empty && compactBuildCta}
       </div>
 
