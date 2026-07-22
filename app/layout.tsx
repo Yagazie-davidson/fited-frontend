@@ -4,16 +4,20 @@ import "./globals.css";
 import { AppChrome } from "./app-chrome";
 import { Providers } from "./providers";
 
+// Static weight cuts, not "variable": the app only ever renders default
+// (400), font-medium (500), and font-semibold (600) — a static per-weight
+// file is smaller than the full variable-axis file, and no page needs the
+// rest of either family's weight range.
 const googleSans = Google_Sans({
   subsets: ["latin"],
-  weight: "variable",
+  weight: ["400", "500", "600"],
   variable: "--font-google-sans",
   display: "swap",
 });
 
 const googleSansCode = Google_Sans_Code({
   subsets: ["latin"],
-  weight: "variable",
+  weight: ["400", "500", "600"],
   variable: "--font-google-sans-code",
   display: "swap",
 });
