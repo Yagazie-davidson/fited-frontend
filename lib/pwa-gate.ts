@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { isStandalone } from "@/lib/install-prompt";
 
 // First-load push into the installed PWA. `isStandalone`/`isIos` live in
@@ -52,16 +52,25 @@ export interface GateState {
   dismiss: () => void;
 }
 
-export function useGateState(): GateState {
-  // `mounted` keeps SSR and the first client render identical (both closed),
-  // avoiding a hydration mismatch; the effect then reveals the wall.
-  const [mounted, setMounted] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
+// SSR/first-client-render both report `false` (keeps hydration output
+// identical); React then reconciles to the real `true` snapshot in a single
+// post-hydration pass — the standard useSyncExternalStore "has mounted" idiom,
+// already used the same way in lib/install-prompt.ts's useInstallPrompt.
+function useHasMounted(): boolean {
+  return useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+}
 
-  useEffect(() => {
-    setMounted(true);
-    if (isGateDismissed()) setDismissed(true);
-  }, []);
+export function useGateState(): GateState {
+  const mounted = useHasMounted();
+  // Lazy initializer: reads localStorage once, on first render, rather than
+  // in a post-mount effect. Safe for hydration — `mounted` above already
+  // forces `open` to false for the whole hydrating pass, regardless of what
+  // this reads on the client's first render.
+  const [dismissed, setDismissed] = useState(() => isGateDismissed());
 
   const dismiss = () => {
     setDismissed(true); // immediate, works even if storage throws below

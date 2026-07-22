@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { InstallPromptListener } from "@/components/pwa/install-prompt-listener";
+import { PwaGate } from "@/components/pwa/pwa-gate";
 import { SwUpdateToast } from "@/components/pwa/sw-update-toast";
 import { OfflineBanner } from "@/components/ui/offline-banner";
 import { PullToRefresh } from "@/components/ui/pull-to-refresh";
@@ -17,6 +18,7 @@ export function AppChrome() {
   return (
     <>
       <InstallPromptListener />
+      <PwaGate />
       {isSignedInRoute(pathname) && (
         <>
           <OfflineBanner />
