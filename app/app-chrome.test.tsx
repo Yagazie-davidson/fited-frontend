@@ -7,6 +7,12 @@ vi.mock("next/navigation", () => ({
   usePathname: () => mockPathname,
 }));
 
+// PwaGate self-gates on localStorage/matchMedia state (see lib/pwa-gate.ts),
+// which is unreliable to force in jsdom. Stub it with a marker so the
+// /session/* exemption tests below assert on the route check alone. None of
+// the existing tests in this file assert on PwaGate, so this is safe.
+vi.mock("@/components/pwa/pwa-gate", () => ({ PwaGate: () => <div data-testid="pwa-gate" /> }));
+
 import { AppChrome } from "./app-chrome";
 
 // PullToRefresh (signed-in chrome) reads useQueryClient, so every render needs
@@ -40,5 +46,17 @@ describe("AppChrome", () => {
     // exists by going offline.
     // (Banner renders nothing while online, so absence of nav is the only
     // assertable difference here without faking offline state.)
+  });
+
+  test("hides the PWA gate on /session routes", () => {
+    mockPathname = "/session/ABC123XYZ";
+    renderAppChrome();
+    expect(screen.queryByTestId("pwa-gate")).not.toBeInTheDocument();
+  });
+
+  test("shows the PWA gate elsewhere", () => {
+    mockPathname = "/wardrobe";
+    renderAppChrome();
+    expect(screen.queryByTestId("pwa-gate")).toBeInTheDocument();
   });
 });

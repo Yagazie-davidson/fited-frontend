@@ -15,10 +15,11 @@ import { TabBar, isSignedInRoute } from "@/components/ui/tab-bar";
 // on the builder).
 export function AppChrome() {
   const pathname = usePathname();
+  const onSessionRoute = pathname.startsWith("/session/");
   return (
     <>
       <InstallPromptListener />
-      <PwaGate />
+      {!onSessionRoute && <PwaGate />}
       {isSignedInRoute(pathname) && (
         <>
           <OfflineBanner />
