@@ -13,6 +13,12 @@ vi.mock("next/navigation", () => ({
 // the existing tests in this file assert on PwaGate, so this is safe.
 vi.mock("@/components/pwa/pwa-gate", () => ({ PwaGate: () => <div data-testid="pwa-gate" /> }));
 
+// Same rationale as the PwaGate stub above — LaunchSplash self-gates on
+// isStandalone(), which jsdom can't meaningfully vary either.
+vi.mock("@/components/pwa/launch-splash", () => ({
+  LaunchSplash: () => <div data-testid="launch-splash" />,
+}));
+
 import { AppChrome } from "./app-chrome";
 
 // PullToRefresh (signed-in chrome) reads useQueryClient, so every render needs
@@ -58,5 +64,17 @@ describe("AppChrome", () => {
     mockPathname = "/wardrobe";
     renderAppChrome();
     expect(screen.queryByTestId("pwa-gate")).toBeInTheDocument();
+  });
+
+  test("hides the launch splash on /session routes", () => {
+    mockPathname = "/session/ABC123XYZ";
+    renderAppChrome();
+    expect(screen.queryByTestId("launch-splash")).not.toBeInTheDocument();
+  });
+
+  test("shows the launch splash elsewhere", () => {
+    mockPathname = "/wardrobe";
+    renderAppChrome();
+    expect(screen.queryByTestId("launch-splash")).toBeInTheDocument();
   });
 });
