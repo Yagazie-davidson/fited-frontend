@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
+import { createPortal } from "react-dom";
 import {
   AnimatePresence,
   motion,
@@ -62,7 +63,12 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
     }
   }
 
-  return (
+  // Portalled to <body> — a trigger can live anywhere (e.g. the sticky
+  // header capsule, which sets backdrop-filter), and any ancestor with a
+  // filter/backdrop-filter/transform establishes its own containing block for
+  // `position: fixed` descendants. Left un-portalled, the sheet would anchor
+  // to that ancestor's small box instead of the real viewport.
+  return typeof document === "undefined" ? null : createPortal(
     <AnimatePresence>
       {open && (
         <div className="fixed inset-0 z-40 flex items-end justify-center">
@@ -120,6 +126,7 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
           </motion.div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

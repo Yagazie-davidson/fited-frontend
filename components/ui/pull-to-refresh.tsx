@@ -47,10 +47,22 @@ const COMMIT_OFFSET_PX = 80;
 const COMMIT_VELOCITY_PX_S = 400;
 const LOADING_Y = 56;
 const RING_FULL_Y = 70;
+// window.scrollY is rarely an exact integer 0 at rest on mobile — Safari's
+// collapsing URL bar, subpixel layout, and elastic-bounce residue all leave
+// it slightly non-zero (or briefly negative). A strict `=== 0` check drops
+// the gesture the moment any of that happens, which is why the pull-down
+// used to feel like it "sometimes just doesn't respond." A small tolerance
+// (and treating negative overscroll as still-at-top) fixes that.
+const SCROLL_TOP_TOLERANCE_PX = 2;
 
 /** Pure so it's directly testable without simulating a real Framer drag. */
 export function shouldCommitPull(offsetY: number, velocityY: number): boolean {
   return offsetY > COMMIT_OFFSET_PX || velocityY > COMMIT_VELOCITY_PX_S;
+}
+
+/** Pure so it's directly testable without simulating a real Framer drag. */
+export function isAtScrollTop(scrollY: number): boolean {
+  return scrollY <= SCROLL_TOP_TOLERANCE_PX;
 }
 
 /** Pure so it's directly testable without simulating a real Framer drag. */
@@ -75,14 +87,14 @@ export function PullToRefresh() {
 
   useEffect(() => {
     function onPointerDown(event: PointerEvent) {
-      if (event.pointerType !== "touch" || refreshing || trackingRef.current || window.scrollY !== 0) return;
+      if (event.pointerType !== "touch" || refreshing || trackingRef.current || !isAtScrollTop(window.scrollY)) return;
       trackingRef.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, handedOff: false };
     }
 
     function onPointerMove(event: PointerEvent) {
       const tracking = trackingRef.current;
       if (!tracking || tracking.pointerId !== event.pointerId || tracking.handedOff) return;
-      if (window.scrollY !== 0) {
+      if (!isAtScrollTop(window.scrollY)) {
         trackingRef.current = null;
         return;
       }

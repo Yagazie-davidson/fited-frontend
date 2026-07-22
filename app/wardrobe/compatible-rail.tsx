@@ -20,7 +20,7 @@ export function CompatibleRail({
 
   return (
     <section aria-label="Goes well with" className="mt-6">
-      <h3 className="border-t border-border-hairline pt-3 font-mono text-caption uppercase tracking-wide text-text-secondary">
+      <h3 className="border-t border-border-hairline pt-3 font-sans text-caption uppercase tracking-wide text-text-secondary">
         Goes well with
       </h3>
       <div className="mt-3 flex gap-3 overflow-x-auto pb-2">
@@ -28,7 +28,9 @@ export function CompatibleRail({
           const isCutout = item.cutoutPublicId != null;
           // Same fallback as everywhere else: READY items may have no cutout
           // (flag-off pipeline) — show the original.
-          const publicId = item.cutoutPublicId ?? (item.status === "READY" ? item.originalPublicId : null);
+          const publicId =
+            item.cutoutPublicId ??
+            (item.status === "READY" ? item.originalPublicId : null);
           if (!publicId) return null;
           return (
             <button
@@ -45,11 +47,17 @@ export function CompatibleRail({
                   sizes="96px"
                   placeholder="blur"
                   blurDataURL={dominantBlurDataUrl(item.dominantHex)}
-                  className={isCutout ? "object-contain drop-shadow-cutout" : "object-cover"}
+                  className={
+                    isCutout
+                      ? "object-contain drop-shadow-cutout"
+                      : "object-cover"
+                  }
                 />
               </div>
               {reasons[0] !== undefined && (
-                <p className="mt-1 truncate font-mono text-caption text-text-secondary">{reasons[0]}</p>
+                <p className="mt-1 truncate font-sans text-caption text-text-secondary">
+                  {reasons[0]}
+                </p>
               )}
             </button>
           );

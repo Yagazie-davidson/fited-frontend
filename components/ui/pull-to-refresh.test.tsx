@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { shouldCommitPull, shouldHandoffToDrag } from "./pull-to-refresh";
+import { isAtScrollTop, shouldCommitPull, shouldHandoffToDrag } from "./pull-to-refresh";
 
 // The drag gesture itself (Framer's `drag` + real pointer capture) isn't
 // simulated here — sheet.tsx's own drag-to-dismiss threshold isn't unit
@@ -44,5 +44,23 @@ describe("shouldCommitPull", () => {
 
   test("false exactly at the thresholds (strictly greater-than)", () => {
     expect(shouldCommitPull(80, 400)).toBe(false);
+  });
+});
+
+describe("isAtScrollTop", () => {
+  test("true exactly at zero", () => {
+    expect(isAtScrollTop(0)).toBe(true);
+  });
+
+  test("true for small residual drift within tolerance (Safari URL-bar/subpixel jitter)", () => {
+    expect(isAtScrollTop(2)).toBe(true);
+  });
+
+  test("true for negative values from elastic overscroll bounce", () => {
+    expect(isAtScrollTop(-5)).toBe(true);
+  });
+
+  test("false once scrolled meaningfully past the top", () => {
+    expect(isAtScrollTop(3)).toBe(false);
   });
 });

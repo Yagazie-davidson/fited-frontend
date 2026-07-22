@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { hasLoadedOnce, markLoaded } from "@/lib/image-load-cache";
 import { CANVAS_ASPECT, ITEM_BASE_WIDTH_RATIO } from "@/lib/outfit-geometry";
 import type { OutfitItem } from "@/lib/outfit-types";
 import { dominantBlurDataUrl } from "./grid-tile";
@@ -62,8 +63,13 @@ export function OutfitPreview({ items, className }: OutfitPreviewProps) {
                   alt={placed.item.name ?? ""}
                   fill
                   sizes="(max-width: 640px) 50vw, 25vw"
-                  placeholder="blur"
-                  blurDataURL={dominantBlurDataUrl(placed.item.dominantHex)}
+                  // Same reasoning as GridTile (components/ui/grid-tile.tsx):
+                  // once loaded once this session, skip the blur replay so a
+                  // cached revisit paints instantly instead of "reloading".
+                  {...(hasLoadedOnce(publicId)
+                    ? {}
+                    : { placeholder: "blur" as const, blurDataURL: dominantBlurDataUrl(placed.item.dominantHex) })}
+                  onLoad={() => markLoaded(publicId)}
                   className={`object-contain ${isCutout ? "drop-shadow-cutout" : ""}`}
                 />
               )}

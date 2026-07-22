@@ -13,12 +13,15 @@ export interface AddItemDraft {
   brand?: string;
 }
 
-// The add-item entry point: a single primary button that opens the camera/photo
-// picker, then a lightweight sheet to pick a category (+ optional name/brand)
-// over an instant local preview. The ≤10MB guard runs here, on selection, so an
-// oversized file is rejected with a clear message BEFORE any preview, optimistic
-// card, or network call. Committing hands a draft up to the parent, which owns
-// the optimistic-card + upload orchestration.
+// The add-item entry point: a single primary button that opens the file
+// input, then a lightweight sheet to pick a category (+ optional name/brand)
+// over an instant local preview. No `capture` attribute on the input — that
+// hint makes most mobile browsers skip their native picker and jump straight
+// to the camera, whereas a bare file input's native picker already offers
+// both "take photo" and "choose from files". The ≤10MB guard runs here, on
+// selection, so an oversized file is rejected with a clear message BEFORE any
+// preview, optimistic card, or network call. Committing hands a draft up to
+// the parent, which owns the optimistic-card + upload orchestration.
 export function AddItem({
   categories,
   onCommit,
@@ -83,7 +86,6 @@ export function AddItem({
         ref={inputRef}
         type="file"
         accept="image/*"
-        capture="environment"
         onChange={handleFileChange}
         className="sr-only"
         data-testid="add-item-input"

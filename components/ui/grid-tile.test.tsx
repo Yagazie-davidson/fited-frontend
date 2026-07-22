@@ -1,16 +1,37 @@
-import { describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { render } from "@testing-library/react";
 import { GridTile } from "./grid-tile";
+import { resetImageLoadCache } from "@/lib/image-load-cache";
 import type { ClothingItem } from "@/lib/wardrobe-types";
 
 // next/image needs the browser Image Optimization runtime; render a plain img
-// (className forwarded — the cutout fit/shadow rules are asserted on it).
+// (className/placeholder/onLoad forwarded — the cutout fit/shadow rules and
+// the loaded-once blur skip are asserted on it).
 vi.mock("next/image", () => ({
-  default: ({ alt, className }: { alt: string; className?: string }) => (
+  default: ({
+    alt,
+    className,
+    placeholder,
+    onLoad,
+  }: {
+    alt: string;
+    className?: string;
+    placeholder?: string;
+    onLoad?: () => void;
+  }) => (
     // eslint-disable-next-line @next/next/no-img-element -- test stub for next/image
-    <img alt={alt} className={className} />
+    <img
+      alt={alt}
+      className={className}
+      data-placeholder={placeholder ?? "empty"}
+      onLoad={onLoad}
+    />
   ),
 }));
+
+afterEach(() => {
+  resetImageLoadCache();
+});
 
 function item(overrides: Partial<ClothingItem> = {}): ClothingItem {
   return {
@@ -111,5 +132,21 @@ describe("GridTile", () => {
 
     expect(getByText(/^No\. \d{3}$/)).toBeInTheDocument();
     expect(getByText("Shirts")).toBeInTheDocument();
+  });
+
+  // A page switch remounts the tile fresh; without this, a cached cutout
+  // would still replay its blur cross-fade every single revisit.
+  test("skips the blur placeholder on a remount after the image already loaded once", () => {
+    const { container, unmount } = render(
+      <GridTile item={item()} label="White shirt" onOpen={vi.fn()} />,
+    );
+    expect(container.querySelector("img")!.dataset.placeholder).toBe("blur");
+    container.querySelector("img")!.dispatchEvent(new Event("load"));
+    unmount();
+
+    const { container: remounted } = render(
+      <GridTile item={item()} label="White shirt" onOpen={vi.fn()} />,
+    );
+    expect(remounted.querySelector("img")!.dataset.placeholder).toBe("empty");
   });
 });

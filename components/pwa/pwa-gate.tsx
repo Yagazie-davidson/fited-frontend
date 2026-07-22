@@ -2,13 +2,19 @@
 
 import dynamic from "next/dynamic";
 import { motion, useReducedMotion } from "framer-motion";
-import { clearInstallPrompt, isIos, useInstallPrompt } from "@/lib/install-prompt";
+import {
+  clearInstallPrompt,
+  isIos,
+  useInstallPrompt,
+} from "@/lib/install-prompt";
 import { isDesktop, useGateState } from "@/lib/pwa-gate";
 
 // Code-split so qrcode-generator stays out of the audited public bundles
 // (/, /signin) — the QR branch is desktop-only and desktop pages aren't in the
 // 200 KB LHCI budget (docs/DECISIONS.md #96). ssr:false: it reads no server data.
-const QrCode = dynamic(() => import("./qr-code").then((m) => m.QrCode), { ssr: false });
+const QrCode = dynamic(() => import("./qr-code").then((m) => m.QrCode), {
+  ssr: false,
+});
 
 // First-load push into the installed PWA (owner: dismissible hard block).
 // Full-screen overlay; self-gates via useGateState (standalone / dismissed).
@@ -27,7 +33,7 @@ export function PwaGate() {
       <div className="bg-surface-elevated p-4">
         <QrCode value={origin} size={200} />
       </div>
-      <p className="font-mono text-caption uppercase tracking-wide text-text-secondary">
+      <p className="font-sans text-caption uppercase tracking-wide text-text-secondary">
         Scan to open on your phone
       </p>
     </div>
@@ -39,16 +45,16 @@ export function PwaGate() {
         const choice = await promptEvent.userChoice;
         if (choice.outcome === "accepted") clearInstallPrompt();
       }}
-      className="dw-focus border border-text-primary px-6 py-3 font-mono text-caption uppercase tracking-wide text-text-primary"
+      className="dw-focus border border-text-primary px-6 py-3 font-sans text-caption uppercase tracking-wide text-text-primary"
     >
       Install app
     </button>
   ) : isIos() ? (
-    <p className="font-mono text-caption uppercase tracking-wide text-text-secondary">
+    <p className="font-sans text-caption uppercase tracking-wide text-text-secondary">
       Share → Add to Home Screen
     </p>
   ) : (
-    <p className="font-mono text-caption uppercase tracking-wide text-text-secondary">
+    <p className="font-sans text-caption uppercase tracking-wide text-text-secondary">
       Add to Home Screen via your browser menu
     </p>
   );
@@ -64,10 +70,10 @@ export function PwaGate() {
       transition={{ type: "spring", bounce: 0, duration: 0.4 }}
     >
       <header className="flex flex-col gap-2">
-        <p className="font-mono text-caption uppercase tracking-wide text-text-secondary">
+        <p className="font-sans text-caption uppercase tracking-wide text-text-secondary">
           Digital Wardrobe
         </p>
-        <h1 className="font-mono text-body uppercase tracking-wide text-text-primary">
+        <h1 className="font-sans text-body uppercase tracking-wide text-text-primary">
           Install to continue
         </h1>
       </header>
@@ -77,7 +83,7 @@ export function PwaGate() {
       <button
         type="button"
         onClick={dismiss}
-        className="dw-focus font-mono text-caption uppercase tracking-wide text-text-secondary underline underline-offset-4"
+        className="dw-focus font-sans text-caption uppercase tracking-wide text-text-secondary underline underline-offset-4"
       >
         Continue in browser →
       </button>

@@ -25,6 +25,12 @@ function selectFile(bytes: number, type = "image/jpeg", name = "shirt.jpg"): Fil
 }
 
 describe("AddItem", () => {
+  test("the file input has no capture hint, so mobile browsers offer their native chooser (camera + files) instead of jumping straight to the camera", async () => {
+    render(<AddItem categories={categories} onCommit={vi.fn()} />);
+
+    expect(screen.getByTestId("add-item-input")).not.toHaveAttribute("capture");
+  });
+
   test("rejects a file over 10MB with a message and never opens the form or an object URL", async () => {
     const onCommit = vi.fn();
     const u = userEvent.setup();

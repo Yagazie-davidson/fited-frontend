@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { itemNo } from "@/lib/collage";
+import { hasLoadedOnce, markLoaded } from "@/lib/image-load-cache";
 import type { ClothingItem } from "@/lib/wardrobe-types";
 
 // Builds a tiny solid-color blur placeholder from an item's dominantHex so the
@@ -75,8 +76,14 @@ export function GridTile({
             alt=""
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            placeholder="blur"
-            blurDataURL={dominantBlurDataUrl(item.dominantHex)}
+            // Skip the blur-up replay once this image has painted before this
+            // session (see lib/image-load-cache.ts) — otherwise a cached byte
+            // still cross-fades from its placeholder on every remount, which
+            // reads as the image "reloading" every time you switch pages.
+            {...(hasLoadedOnce(deliveryPublicId)
+              ? {}
+              : { placeholder: "blur" as const, blurDataURL: dominantBlurDataUrl(item.dominantHex) })}
+            onLoad={() => markLoaded(deliveryPublicId)}
             // Cutouts are contained (never cropped) and carry the depth
             // shadow, same as the outfit surfaces; opaque originals stay
             // full-bleed cover, where the shadow would read wrong.
