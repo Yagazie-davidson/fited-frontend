@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { isStandalone } from "@/lib/install-prompt";
+import { useHasMounted } from "@/lib/use-has-mounted";
 
 // First-load push into the installed PWA. `isStandalone`/`isIos` live in
 // lib/install-prompt.ts and are reused here rather than duplicated.
@@ -50,18 +51,6 @@ export function isDesktop(): boolean {
 export interface GateState {
   open: boolean;
   dismiss: () => void;
-}
-
-// SSR/first-client-render both report `false` (keeps hydration output
-// identical); React then reconciles to the real `true` snapshot in a single
-// post-hydration pass — the standard useSyncExternalStore "has mounted" idiom,
-// already used the same way in lib/install-prompt.ts's useInstallPrompt.
-function useHasMounted(): boolean {
-  return useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
 }
 
 export function useGateState(): GateState {
