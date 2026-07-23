@@ -19,6 +19,25 @@ function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   return output;
 }
 
+export function isPushSupported(): boolean {
+  return (
+    typeof navigator !== "undefined" &&
+    "serviceWorker" in navigator &&
+    typeof window !== "undefined" &&
+    "PushManager" in window
+  );
+}
+
+// Whether this browser already holds a subscription — read-only, no
+// permission prompt or side effects, safe to call on mount to decide what a
+// settings row should show.
+export async function checkPushSubscribed(): Promise<boolean> {
+  if (!isPushSupported()) return false;
+  const registration = await navigator.serviceWorker.ready;
+  const subscription = await registration.pushManager.getSubscription();
+  return subscription !== null;
+}
+
 /**
  * Requests notification permission, subscribes this browser to Web Push, and
  * registers the subscription with the API. No UI — invoked from the devtools
@@ -26,12 +45,7 @@ function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
  * notifications" control.
  */
 export async function subscribeToPush(): Promise<SubscribeResult> {
-  if (
-    typeof navigator === "undefined" ||
-    !("serviceWorker" in navigator) ||
-    typeof window === "undefined" ||
-    !("PushManager" in window)
-  ) {
+  if (!isPushSupported()) {
     return { ok: false, reason: "unsupported", message: "Push is not supported in this browser." };
   }
 

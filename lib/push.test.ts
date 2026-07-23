@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { subscribeToPush } from "./push";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { checkPushSubscribed, isPushSupported, subscribeToPush } from "./push";
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -58,5 +58,45 @@ describe("subscribeToPush", () => {
     const [postUrl, postInit] = fetchMock.mock.calls[1]!;
     expect(postUrl).toBe("/api/v1/notifications/subscriptions");
     expect(JSON.parse((postInit as RequestInit).body as string)).toEqual(toJSON());
+  });
+});
+
+describe("isPushSupported", () => {
+  test("returns false when PushManager is absent", () => {
+    vi.stubGlobal("navigator", { serviceWorker: {} });
+    vi.stubGlobal("window", {});
+    expect(isPushSupported()).toBe(false);
+  });
+
+  test("returns true when serviceWorker and PushManager are both present", () => {
+    vi.stubGlobal("navigator", { serviceWorker: {} });
+    vi.stubGlobal("window", { PushManager: class {} });
+    expect(isPushSupported()).toBe(true);
+  });
+});
+
+describe("checkPushSubscribed", () => {
+  test("returns false without touching serviceWorker when unsupported", async () => {
+    vi.stubGlobal("navigator", { serviceWorker: {} });
+    vi.stubGlobal("window", {});
+    await expect(checkPushSubscribed()).resolves.toBe(false);
+  });
+
+  test("returns false when the browser has no existing subscription", async () => {
+    vi.stubGlobal("navigator", {
+      serviceWorker: { ready: Promise.resolve({ pushManager: { getSubscription: vi.fn().mockResolvedValue(null) } }) },
+    });
+    vi.stubGlobal("window", { PushManager: class {} });
+    await expect(checkPushSubscribed()).resolves.toBe(false);
+  });
+
+  test("returns true when the browser already has a subscription", async () => {
+    vi.stubGlobal("navigator", {
+      serviceWorker: {
+        ready: Promise.resolve({ pushManager: { getSubscription: vi.fn().mockResolvedValue({ endpoint: "https://push.example.com/existing" }) } }),
+      },
+    });
+    vi.stubGlobal("window", { PushManager: class {} });
+    await expect(checkPushSubscribed()).resolves.toBe(true);
   });
 });
