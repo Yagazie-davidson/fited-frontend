@@ -13,6 +13,7 @@ import { APP_VERSION } from "@/lib/app-version";
 import { purgeLocalData } from "@/lib/purge-local-data";
 import type { ApiSessionUser } from "@/lib/session";
 import { InstallRow } from "@/components/pwa/install-row";
+import { EnablePushRow } from "@/components/notifications/enable-push-row";
 import { Sheet } from "@/components/ui/sheet";
 
 const DELETE_CONFIRMATION_PHRASE = "delete my account";
@@ -201,6 +202,7 @@ export function AccountShell({ user }: { user: ApiSessionUser }) {
           <span id="settings-app">App</span>
         </SectionHeading>
         <InstallRow />
+        <EnablePushRow />
         <p className="font-mono text-caption text-text-secondary">
           Version {APP_VERSION}
         </p>

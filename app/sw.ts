@@ -1,5 +1,6 @@
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
 import { CacheableResponsePlugin, CacheFirst, ExpirationPlugin, NetworkFirst, Serwist } from "serwist";
+import { notificationContentFromPush } from "../lib/notification-content";
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -60,6 +61,38 @@ self.addEventListener("message", (event) => {
   if ((event.data as { type?: string } | null)?.type === "CLEAR_RUNTIME_CACHES") {
     event.waitUntil(Promise.all([caches.delete(IMAGE_CACHE), caches.delete(PAGE_CACHE)]));
   }
+});
+
+// Web Push: display incoming notifications. event.data.json() can throw on a
+// non-JSON payload, so it's read defensively; the helper supplies defaults for
+// any missing/absent payload (content is TBD during the test phase).
+self.addEventListener("push", (event) => {
+  let raw: unknown = null;
+  try {
+    raw = event.data ? event.data.json() : null;
+  } catch {
+    raw = null;
+  }
+  const content = notificationContentFromPush(raw);
+  event.waitUntil(self.registration.showNotification(content.title, content.options));
+});
+
+// Focus an existing app window if one is open, otherwise open the target URL.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data as { url?: string } | null)?.url ?? "/";
+  event.waitUntil(
+    (async () => {
+      const clientList = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const client of clientList) {
+        if ("focus" in client) {
+          await client.focus();
+          return;
+        }
+      }
+      await self.clients.openWindow(url);
+    })(),
+  );
 });
 
 serwist.addEventListeners();
