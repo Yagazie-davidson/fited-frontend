@@ -22,16 +22,16 @@ export default async function SignInPage({
   }
 
   return (
-    <main className="flex min-h-full flex-1 flex-col items-center justify-center gap-16 px-6 py-24 md:px-12">
-      <div className="flex max-w-md flex-col items-center gap-4 text-center">
-        <h1 className="text-h1 font-semibold uppercase tracking-tight text-text-primary">Sign in</h1>
+    <main className="flex min-h-full flex-1 flex-col items-center justify-center gap-10 px-6 py-24 md:px-12">
+      <div className="flex max-w-md flex-col items-center gap-2 text-center">
+        <h1 className="text-display font-semibold tracking-tight text-text-primary">Sign in</h1>
       </div>
       {/* The /api/* rewrite, not the absolute API origin (M1 task 12 fix) —
           Google's registered redirect_uri now points at this web app's own
           domain (proxied to the API via the rewrite), so the OAuth
           state/PKCE and session cookies both land here rather than on the
           API's origin. See docs/ENGINEERING_SPEC.md's M1 task-12 note. */}
-      <div className="flex w-full max-w-sm justify-center rounded-sm border border-border-hairline bg-surface-elevated p-6">
+      <div className="flex w-full max-w-sm justify-center rounded-xl border border-border-hairline bg-surface-elevated p-8 shadow-ambient">
         <SignInForm
           googleHref="/api/v1/auth/google"
           initialErrorMessage={googleCallbackErrorMessage(

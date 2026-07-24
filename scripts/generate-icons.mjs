@@ -1,39 +1,88 @@
-// Generates the PWA icon set from an inline SVG. Rerun after any glyph tweak:
+// Generates the PWA/app icon set from an inline SVG. Rerun after any tweak:
 //   node scripts/generate-icons.mjs
 //
-// Archive-minimal mark: chamfered stencil "DW" as explicit vector paths (no
-// <text> — rasterization must not depend on fonts available to the renderer),
-// ink on gallery-white, sharp corners.
+// Fited mark: a 2x2 grid of four rounded colour tiles on paper background —
+// vector paths (no <text>, no external asset) so rasterization is exact at
+// every size. Geometry mirrors the Claude Design "App Icon" component
+// (padding 20%, gap 7%, tile corner-radius 24% of tile side) verified against
+// its real exported PNGs (see docs/superpowers/specs — app logo update).
 import sharp from "sharp";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 
-const INK = "#0a0a0a";
-const PAPER = "#f4f4f2";
+const PAPER = "#F4F2EE";
+const TILE_COLORS = ["#FF6B5E", "#FFB937", "#3ECF8E", "#4E8DFF"];
 
-// Glyph box ~ x:96..416, y:176..336 in a 512 canvas. The D's curves are
-// chamfers (straight 45° cuts) — the archive doesn't do friendly corners.
-const glyph = `
-  <path fill="${INK}" fill-rule="evenodd" d="
-    M96 176 h100 l44 40 v80 l-44 40 H96 Z
-    M128 208 v96 h56 l24 -22 v-52 l-24 -22 Z"/>
-  <path fill="none" stroke="${INK}" stroke-width="30" stroke-miterlimit="4" d="
-    M268 176 L296 336 L332 216 L368 336 L396 176"/>
-`;
-
-function svg(size, glyphScale) {
-  const t = (512 * (1 - glyphScale)) / 2;
+// padding 20% + gap 7% (of the padded content box) + tile corner-radius 24%
+// (of a tile's own side) — solved once so every output size stays exact.
+function mark(size) {
+  const content = size * 0.6; // size - 2 * (20% padding)
+  const gap = content * 0.07;
+  const tile = (content - gap) / 2;
+  const radius = tile * 0.24;
+  const inset = size * 0.2;
+  const positions = [
+    [inset, inset],
+    [inset + tile + gap, inset],
+    [inset, inset + tile + gap],
+    [inset + tile + gap, inset + tile + gap],
+  ];
+  const tiles = positions
+    .map(
+      ([x, y], i) =>
+        `<rect x="${x}" y="${y}" width="${tile}" height="${tile}" rx="${radius}" fill="${TILE_COLORS[i]}"/>`,
+    )
+    .join("\n    ");
   return Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512">
-       <rect width="512" height="512" fill="${PAPER}"/>
-       <g transform="translate(${t} ${t}) scale(${glyphScale})">${glyph}</g>
-     </svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <rect width="${size}" height="${size}" fill="${PAPER}"/>
+    ${tiles}
+  </svg>`,
   );
 }
 
+// Minimal "PNG-in-ICO" container (modern OSes/browsers accept raw PNG frames
+// inside an .ico — no need for a bitmap codec or an extra npm dependency).
+function buildIco(pngBuffers) {
+  const count = pngBuffers.length;
+  const dir = Buffer.alloc(6 + 16 * count);
+  dir.writeUInt16LE(0, 0); // reserved
+  dir.writeUInt16LE(1, 2); // type: icon
+  dir.writeUInt16LE(count, 4);
+  let offset = dir.length;
+  const entries = pngBuffers.map(({ size, buffer }) => {
+    const entry = Buffer.alloc(16);
+    entry.writeUInt8(size >= 256 ? 0 : size, 0);
+    entry.writeUInt8(size >= 256 ? 0 : size, 1);
+    entry.writeUInt8(0, 2); // color count
+    entry.writeUInt8(0, 3); // reserved
+    entry.writeUInt16LE(1, 4); // planes
+    entry.writeUInt16LE(32, 6); // bit count
+    entry.writeUInt32LE(buffer.length, 8);
+    entry.writeUInt32LE(offset, 12);
+    offset += buffer.length;
+    return entry;
+  });
+  entries.forEach((entry, i) => entry.copy(dir, 6 + 16 * i));
+  return Buffer.concat([dir, ...pngBuffers.map(({ buffer }) => buffer)]);
+}
+
 mkdirSync("public/icons", { recursive: true });
-await sharp(svg(192, 1)).png().toFile("public/icons/icon-192.png");
-await sharp(svg(512, 1)).png().toFile("public/icons/icon-512.png");
-// Maskable: keep the glyph inside the ~80% safe zone.
-await sharp(svg(512, 0.62)).png().toFile("public/icons/icon-512-maskable.png");
-await sharp(svg(180, 1)).png().toFile("public/icons/apple-touch-icon.png");
-console.log("icons written to public/icons/");
+await sharp(mark(192)).png().toFile("public/icons/icon-192.png");
+await sharp(mark(512)).png().toFile("public/icons/icon-512.png");
+// Maskable: the mark's own 20% padding already sits inside Android's safe zone.
+await sharp(mark(512)).png().toFile("public/icons/icon-512-maskable.png");
+await sharp(mark(180)).png().toFile("public/icons/apple-touch-icon.png");
+
+const [ico16, ico32] = await Promise.all([
+  sharp(mark(16)).png().toBuffer(),
+  sharp(mark(32)).png().toBuffer(),
+]);
+writeFileSync(
+  "app/favicon.ico",
+  buildIco([
+    { size: 16, buffer: ico16 },
+    { size: 32, buffer: ico32 },
+  ]),
+);
+
+console.log("icons written to public/icons/ and app/favicon.ico");
