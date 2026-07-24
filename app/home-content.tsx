@@ -41,9 +41,19 @@ export function HomeContent() {
   return (
     <main className="flex min-h-full flex-1 flex-col items-center justify-center gap-16 px-6 py-24 md:px-12">
       <div className="dw-fade-in flex max-w-md flex-col items-center gap-6 text-center">
-        <h1 className="text-h1 font-semibold uppercase tracking-tight text-text-primary">
-          Digital Wardrobe
-        </h1>
+        <div className="flex flex-col items-center gap-4">
+          {/* Fited mark: 2x2 colour grid on a navy tile, per Fited Logo.dc.html */}
+          <div
+            className="grid h-24 w-24 place-content-center rounded-[22%] bg-[#17151F] shadow-[0_10px_20px_rgba(23,21,31,0.18)]"
+            style={{ gridTemplateColumns: "32px 32px", gap: 8 }}
+          >
+            <div className="h-8 w-8 rounded-[28%] bg-[#FF6B5E]" />
+            <div className="h-8 w-8 rounded-[28%] bg-[#FFB937]" />
+            <div className="h-8 w-8 rounded-[28%] bg-[#3ECF8E]" />
+            <div className="h-8 w-8 rounded-[28%] bg-[#4E8DFF]" />
+          </div>
+          <h1 className="text-h1 font-bold tracking-tight text-text-primary">FITED</h1>
+        </div>
         <a
           href="/signin"
           className="dw-focus rounded-sm bg-accent px-6 py-3 text-caption font-medium uppercase tracking-wide text-white"

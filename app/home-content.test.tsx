@@ -19,7 +19,7 @@ describe("HomeContent", () => {
 
     render(<HomeContent />);
 
-    expect(screen.getByRole("heading", { level: 1, name: /digital wardrobe/i })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: /fited/i })).toBeInTheDocument();
 
     vi.unstubAllGlobals();
   });
